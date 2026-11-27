@@ -1,0 +1,106 @@
+---
+import { clinica, telefonoPrincipal } from '../data/clinica';
+import Icono from './Icono.astro';
+import Logo from './Logo.astro';
+import BotonWhatsApp from './BotonWhatsApp.astro';
+---
+
+<header class="sticky top-0 z-40 border-b border-borde bg-white/95 backdrop-blur">
+  <div class="contenedor flex h-18 items-center justify-between gap-4">
+    <a href="/" aria-label={`${clinica.nombre}, inicio`}>
+      <Logo />
+    </a>
+
+    <nav aria-label="Principal" class="hidden xl:block">
+      <ul class="flex gap-6 text-[15px] font-bold text-oscuro">
+        {
+          clinica.navegacion.map((enlace) => (
+            <li>
+              <a class="transition-colors hover:text-primario" href={`/${enlace.href}`}>
+                {enlace.texto}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+
+    <div class="flex items-center gap-2 sm:gap-4">
+      <a
+        href={`tel:${telefonoPrincipal.link}`}
+        class="hidden items-center gap-2 text-lg font-black text-oscuro transition-colors hover:text-primario md:flex"
+      >
+        <Icono nombre="Phone" class="size-5 text-primario" />
+        {telefonoPrincipal.numero}
+      </a>
+      <div class="hidden sm:block">
+        <BotonWhatsApp texto="WhatsApp" />
+      </div>
+      <!-- En celular: botón redondo para llamar -->
+      <a
+        href={`tel:${telefonoPrincipal.link}`}
+        aria-label={`Llamar al ${telefonoPrincipal.numero}`}
+        class="grid size-11 place-items-center rounded-full bg-primario-claro text-primario md:hidden"
+      >
+        <Icono nombre="PhoneCall" class="size-5" />
+      </a>
+      <button
+        id="menu-boton"
+        type="button"
+        class="grid size-11 place-items-center rounded-full text-oscuro hover:bg-fondo xl:hidden"
+        aria-expanded="false"
+        aria-controls="menu-movil"
+        aria-label="Abrir menú"
+      >
+        <span data-icono-abrir><Icono nombre="Menu" class="size-6" /></span>
+        <span data-icono-cerrar hidden><Icono nombre="X" class="size-6" /></span>
+      </button>
+    </div>
+  </div>
+
+  <nav id="menu-movil" aria-label="Menú móvil" class="border-t border-borde bg-white xl:hidden" hidden>
+    <ul class="contenedor flex flex-col py-2">
+      {
+        clinica.navegacion.map((enlace) => (
+          <li>
+            <a class="block py-3 text-lg font-bold text-oscuro" href={`/${enlace.href}`}>
+              {enlace.texto}
+            </a>
+          </li>
+        ))
+      }
+      {
+        clinica.telefonos.map((tel) => (
+          <li class="py-2">
+            <a href={`tel:${tel.link}`} class="flex items-center gap-2 text-lg font-black text-oscuro">
+              <Icono nombre="PhoneCall" class="size-5 text-primario" />
+              Llamar al {tel.numero}
+            </a>
+          </li>
+        ))
+      }
+      <li class="pt-3 pb-5">
+        <BotonWhatsApp texto="Escríbenos por WhatsApp" tamano="lg" class="w-full justify-center" />
+      </li>
+    </ul>
+  </nav>
+</header>
+
+<script>
+  const boton = document.getElementById('menu-boton');
+  const menu = document.getElementById('menu-movil');
+  const iconoAbrir = boton?.querySelector<HTMLElement>('[data-icono-abrir]');
+  const iconoCerrar = boton?.querySelector<HTMLElement>('[data-icono-cerrar]');
+
+  function cambiarMenu(abrir: boolean) {
+    if (!boton || !menu || !iconoAbrir || !iconoCerrar) return;
+    boton.setAttribute('aria-expanded', String(abrir));
+    boton.setAttribute('aria-label', abrir ? 'Cerrar menú' : 'Abrir menú');
+    menu.hidden = !abrir;
+    iconoAbrir.hidden = abrir;
+    iconoCerrar.hidden = !abrir;
+  }
+
+  boton?.addEventListener('click', () => cambiarMenu(boton.getAttribute('aria-expanded') !== 'true'));
+  menu?.querySelectorAll('a').forEach((enlace) => enlace.addEventListener('click', () => cambiarMenu(false)));
+</script>

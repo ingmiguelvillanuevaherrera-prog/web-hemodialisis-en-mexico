@@ -1,0 +1,7 @@
+# Configuración de Netlify. Se usa si después conectas el sitio a un repositorio de GitHub.
+[build]
+  command = "npm run build"
+  publish = "dist"
+
+[build.environment]
+  NODE_VERSION = "24"

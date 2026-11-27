@@ -1,0 +1,112 @@
+---
+// Izquierda: la nefróloga, con datos de su perfil de Doctoralia.
+// Derecha: su foto de Doctoralia, y debajo enfermería y médico de guardia (con iconos, no fotos de stock).
+import { clinica } from '../data/clinica';
+import type { Sede } from '../lib/sede';
+import Icono from './Icono.astro';
+import TituloSeccion from './TituloSeccion.astro';
+
+interface Props {
+  equipo: Sede['equipo'];
+}
+
+const { equipo } = Astro.props;
+const { doctora, doctoralia } = clinica;
+---
+
+<section id="equipo" class="bg-fondo py-16 md:py-24">
+  <div class="contenedor">
+    <TituloSeccion etiqueta="Equipo" titulo="Conoce a tu equipo" resaltado="multidisciplinario" centrado>
+      <p class="mt-4 text-lg">Durante cada sesión te acompañan especialistas que trabajan juntos en tu tratamiento.</p>
+    </TituloSeccion>
+
+    <div class="mt-12 grid gap-6 lg:grid-cols-2">
+      <article class="rounded-foto bg-white p-6 ring-2 ring-primario/30 md:p-8">
+        <div class="flex gap-5">
+          <span class="grid size-14 shrink-0 place-items-center rounded-full bg-primario text-white">
+            <Icono nombre="Stethoscope" class="size-7" />
+          </span>
+          <div>
+            <p class="text-sm font-black tracking-[0.12em] text-primario uppercase">{doctora.especialidad}</p>
+            <h3 class="mt-1 text-2xl leading-tight font-black text-oscuro">{doctora.nombre}</h3>
+            <p class="mt-1 font-bold">{doctora.cargo}</p>
+          </div>
+        </div>
+
+        <p class="mt-5 text-justify leading-relaxed hyphens-auto">{doctora.resumen}</p>
+
+        <p class="mt-5 flex flex-wrap items-center gap-x-2 gap-y-1">
+          <Icono nombre="IdCard" class="size-5 text-primario" />
+          <span class="font-black text-oscuro">Cédulas profesionales:</span>
+          {doctora.cedulas.join(' · ')}
+        </p>
+
+        <h4 class="mt-5 font-black text-oscuro">Formación</h4>
+        <ul class="mt-2 space-y-2">
+          {
+            doctora.formacion.map((f) => (
+              <li class="flex gap-2.5">
+                <Icono nombre="GraduationCap" class="mt-0.5 size-5 shrink-0 text-primario" />
+                <span class="leading-snug">{f}</span>
+              </li>
+            ))
+          }
+        </ul>
+
+        <dl class="mt-5 grid gap-3 text-[15px] sm:grid-cols-2">
+          <div>
+            <dt class="font-black text-oscuro">Enfocada en</dt>
+            <dd>{doctora.enfocadaEn.join(', ')}</dd>
+          </div>
+          <div>
+            <dt class="font-black text-oscuro">Enfermedades que trata</dt>
+            <dd>{doctora.enfermedades.join(', ')}</dd>
+          </div>
+          <div>
+            <dt class="font-black text-oscuro">Atiende a</dt>
+            <dd>{doctora.pacientes}</dd>
+          </div>
+          <div>
+            <dt class="font-black text-oscuro">Idiomas</dt>
+            <dd>{doctora.idiomas}</dd>
+          </div>
+        </dl>
+
+        <a
+          href={doctoralia.url}
+          target="_blank"
+          rel="noopener"
+          class="mt-6 inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-sm font-bold text-primario ring-1 ring-primario transition hover:bg-primario-claro"
+        >
+          <Icono nombre="Star" class="size-4 fill-current" />
+          {doctoralia.calificacion.toFixed(1)} en Doctoralia · {doctoralia.opiniones} opiniones
+          <Icono nombre="ExternalLink" class="size-4" />
+        </a>
+      </article>
+
+      <div class="grid content-start gap-6">
+        <img
+          src={doctora.foto}
+          alt={`${doctora.nombre} en su consultorio`}
+          loading="lazy"
+          width="529"
+          height="530"
+          class="aspect-4/3 w-full rounded-foto object-cover object-[center_45%]"
+        />
+        {
+          equipo.map((integrante) => (
+            <article class="flex gap-5 rounded-foto bg-white p-6 ring-1 ring-borde md:p-8">
+              <span class="grid size-14 shrink-0 place-items-center rounded-full bg-primario-claro text-primario">
+                <Icono nombre={integrante.icono} class="size-7" />
+              </span>
+              <div>
+                <h3 class="text-xl font-black text-oscuro">{integrante.puesto}</h3>
+                <p class="mt-2 text-justify leading-relaxed hyphens-auto">{integrante.descripcion}</p>
+              </div>
+            </article>
+          ))
+        }
+      </div>
+    </div>
+  </div>
+</section>

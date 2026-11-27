@@ -1,0 +1,41 @@
+---
+import type { Sede } from '../lib/sede';
+import { whatsappUrl } from '../data/clinica';
+import Icono from './Icono.astro';
+import TituloSeccion from './TituloSeccion.astro';
+
+interface Props {
+  faqs: Sede['faqs'];
+}
+
+const { faqs } = Astro.props;
+---
+
+<section id="preguntas" class="py-16 md:py-24">
+  <div class="contenedor">
+    <div class="mx-auto max-w-3xl">
+      <TituloSeccion etiqueta="Preguntas frecuentes" titulo="Resolvemos" resaltado="tus dudas" centrado />
+
+      <div class="mt-10 divide-y divide-borde rounded-foto bg-white ring-1 ring-borde">
+        {
+          faqs.map((f) => (
+            <details class="group px-6 py-5 md:px-8">
+              <summary class="flex cursor-pointer list-none items-center justify-between gap-4 text-lg font-bold text-oscuro [&::-webkit-details-marker]:hidden">
+                {f.pregunta}
+                <Icono nombre="ChevronDown" class="size-5 shrink-0 text-primario transition-transform group-open:rotate-180" />
+              </summary>
+              <p class="mt-3 text-justify leading-relaxed hyphens-auto">{f.respuesta}</p>
+            </details>
+          ))
+        }
+      </div>
+
+      <p class="mt-8 text-center text-lg">
+        ¿Tienes otra pregunta?{' '}
+        <a href={whatsappUrl()} target="_blank" rel="noopener" class="font-bold text-primario underline">
+          Escríbenos por WhatsApp
+        </a>
+      </p>
+    </div>
+  </div>
+</section>

@@ -1,0 +1,78 @@
+---
+// Carrusel de instalaciones: 3 fotos visibles en escritorio, 1 y un poco en celular.
+// Funciona con scroll-snap de CSS; las flechas solo desplazan el carril.
+import { foto, srcset } from '../lib/imagenes';
+import Icono from './Icono.astro';
+
+interface Props {
+  fotos: { src: string; alt: string }[];
+  /** Indicadores debajo de las fotos, por ejemplo "Contamos con rampa y elevador" */
+  comodidades?: { icono: string; texto: string }[];
+}
+
+const { fotos, comodidades = [] } = Astro.props;
+---
+
+<section class="contenedor pt-8 pb-16 md:pb-24" aria-label="Fotos de las instalaciones" data-galeria>
+  <div class="relative">
+    <ul
+      class="flex snap-x snap-mandatory gap-4 overflow-x-auto scroll-smooth pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+      data-carril
+    >
+      {
+        fotos.map((f) => (
+          <li class="shrink-0 basis-[85%] snap-start sm:basis-[calc((100%-1rem)/2)] lg:basis-[calc((100%-2rem)/3)]">
+            <img
+              src={foto(f.src, 800)}
+              srcset={srcset(f.src, [500, 800, 1100])}
+              sizes="(min-width: 1024px) 370px, (min-width: 640px) 50vw, 85vw"
+              alt={f.alt}
+              loading="lazy"
+              class="aspect-4/3 w-full rounded-foto object-cover"
+            />
+          </li>
+        ))
+      }
+    </ul>
+
+    <button
+      type="button"
+      data-anterior
+      aria-label="Foto anterior"
+      class="absolute top-1/2 left-3 grid size-11 -translate-y-1/2 place-items-center rounded-full bg-white/90 text-oscuro shadow-md transition hover:bg-white"
+    >
+      <Icono nombre="ChevronLeft" class="size-6" />
+    </button>
+    <button
+      type="button"
+      data-siguiente
+      aria-label="Foto siguiente"
+      class="absolute top-1/2 right-3 grid size-11 -translate-y-1/2 place-items-center rounded-full bg-white/90 text-oscuro shadow-md transition hover:bg-white"
+    >
+      <Icono nombre="ChevronRight" class="size-6" />
+    </button>
+  </div>
+
+  {
+    comodidades.length > 0 && (
+      <ul class="mt-8 flex flex-wrap justify-center gap-3">
+        {comodidades.map((c) => (
+          <li class="flex items-center gap-3 rounded-3xl bg-primario-claro px-5 py-2.5 font-bold text-primario">
+            <Icono nombre={c.icono} class="size-6 shrink-0" />
+            {c.texto}
+          </li>
+        ))}
+      </ul>
+    )
+  }
+</section>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-galeria]').forEach((galeria) => {
+    const carril = galeria.querySelector<HTMLElement>('[data-carril]');
+    if (!carril) return;
+    const mover = (direccion: number) => carril.scrollBy({ left: direccion * carril.clientWidth * 0.9 });
+    galeria.querySelector('[data-anterior]')?.addEventListener('click', () => mover(-1));
+    galeria.querySelector('[data-siguiente]')?.addEventListener('click', () => mover(1));
+  });
+</script>

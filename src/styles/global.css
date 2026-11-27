@@ -1,0 +1,46 @@
+@import "tailwindcss";
+@import "@fontsource/lato/400.css";
+@import "@fontsource/lato/700.css";
+@import "@fontsource/lato/900.css";
+/* Cursiva legible para el eslogan */
+@import "@fontsource/courgette/400.css";
+
+@theme {
+  --font-sans: "Lato", ui-sans-serif, system-ui, sans-serif;
+  --font-manuscrita: "Courgette", cursive;
+
+  /* Paleta tomada de soyplenna.com. Si cambia la marca, cambia solo los valores
+     y respeta el rol de cada color. */
+  --color-primario: #7b1648;       /* berenjena: botones, títulos destacados, iconos */
+  --color-primario-claro: #edd5e2; /* rosa nude: fondo de los iconos */
+  --color-oscuro: #703553;         /* malva: títulos y footer */
+  --color-cta: #c24f71;            /* rosa: SOLO el botón que vende (precios) */
+  --color-texto: #424242;          /* párrafos */
+  --color-fondo: #faf7f4;          /* crema: secciones alternas */
+  --color-salvia: #dfecea;         /* verde salvia: reseñas y barra de aviso */
+  --color-beige: #f4e8de;          /* beige: logo sobre fondos oscuros (inicio y footer) */
+  --color-borde: #e8e1dd;
+  --color-whatsapp: #25d366;
+
+  --radius-foto: 20px;
+}
+
+/* Ancho máximo del contenido, igual que la referencia (1140px) */
+@utility contenedor {
+  width: 100%;
+  max-width: 1140px;
+  margin-inline: auto;
+  padding-inline: 1.25rem;
+}
+
+html {
+  scroll-behavior: smooth;
+  /* para que el header fijo no tape el título al usar el menú */
+  scroll-padding-top: 5.5rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}

@@ -1,0 +1,22 @@
+---
+// Va a 4rem del borde inferior para no chocar con la insignia "Powered by Netlify" del plan gratuito.
+import { whatsappUrl } from '../data/clinica';
+import IconoWhatsApp from './IconoWhatsApp.astro';
+---
+
+<a
+  href={whatsappUrl()}
+  target="_blank"
+  rel="noopener"
+  aria-label="Escríbenos por WhatsApp"
+  class="group fixed right-4 bottom-16 z-50 flex items-center gap-3 md:right-6"
+>
+  <span class="hidden rounded-full bg-white px-4 py-2 text-sm font-bold text-oscuro shadow-lg ring-1 ring-borde sm:block">
+    ¿Dudas? Escríbenos
+  </span>
+  <span
+    class="grid size-14 place-items-center rounded-full bg-whatsapp text-white shadow-lg transition group-hover:scale-105"
+  >
+    <IconoWhatsApp class="size-7" />
+  </span>
+</a>

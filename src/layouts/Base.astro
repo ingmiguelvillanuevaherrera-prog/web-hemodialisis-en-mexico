@@ -1,0 +1,54 @@
+---
+import '../styles/global.css';
+import { clinica } from '../data/clinica';
+import AvisoCookies from '../components/AvisoCookies.astro';
+
+interface Props {
+  titulo: string;
+  descripcion: string;
+  imagen?: string;
+  /** Datos estructurados (JSON-LD) para Google */
+  jsonLd?: object[];
+}
+
+const { titulo, descripcion, imagen, jsonLd = [] } = Astro.props;
+const canonica = new URL(Astro.url.pathname, Astro.site);
+---
+
+<!doctype html>
+<html lang="es-MX">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{titulo}</title>
+    <meta name="description" content={descripcion} />
+    <link rel="canonical" href={canonica} />
+    <link rel="icon" type="image/png" href="/favicon.png" />
+    <link rel="apple-touch-icon" href="/logo.png" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+    <meta name="theme-color" content="#7b1648" />
+    <!-- Mientras el contenido sea de ejemplo, que Google no la indexe -->
+    {clinica.ejemplo && <meta name="robots" content="noindex, nofollow" />}
+
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="es_MX" />
+    <meta property="og:site_name" content={clinica.nombre} />
+    <meta property="og:title" content={titulo} />
+    <meta property="og:description" content={descripcion} />
+    <meta property="og:url" content={canonica} />
+    {imagen && <meta property="og:image" content={imagen} />}
+
+    {jsonLd.map((datos) => <script type="application/ld+json" set:html={JSON.stringify(datos)} />)}
+  </head>
+  <body class="bg-white font-sans text-texto antialiased">
+    {
+      clinica.ejemplo && (
+        <div class="bg-salvia px-4 py-1.5 text-center text-sm font-bold text-primario">
+          Vista previa: las fotos y las reseñas de Google son de ejemplo hasta recibir las de la clínica.
+        </div>
+      )
+    }
+    <slot />
+    <AvisoCookies />
+  </body>
+</html>

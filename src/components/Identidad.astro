@@ -1,0 +1,18 @@
+---
+// Nombre de la clínica + sede a dos tonos, como "Médica Santa Carmen / MÉDICA SUR, CDMX" en la referencia.
+import { clinica } from '../data/clinica';
+import type { Sede } from '../lib/sede';
+
+interface Props {
+  sede: Sede;
+}
+
+const { sede } = Astro.props;
+---
+
+<section class="contenedor pt-16 text-center md:pt-20">
+  <h2 class="text-3xl leading-tight font-black text-primario md:text-[2.75rem]">{clinica.nombre}</h2>
+  <p class="mt-1 text-xl font-black tracking-wide text-oscuro uppercase md:text-2xl">
+    {sede.alcaldia}, CDMX
+  </p>
+</section>

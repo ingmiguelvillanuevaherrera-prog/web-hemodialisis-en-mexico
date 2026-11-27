@@ -1,0 +1,107 @@
+---
+// BORRADOR: que lo revise un abogado antes de darlo por final (sobre todo plazos y datos del responsable).
+import Legal from '../layouts/Legal.astro';
+import { clinica } from '../data/clinica';
+import { obtenerSede } from '../lib/sede';
+
+const sede = await obtenerSede();
+const unidad = sede.ubicaciones[0];
+const telefonos = clinica.telefonos.map((t) => t.numero).join(' o ');
+---
+
+<Legal
+  titulo="Aviso de privacidad"
+  descripcion={`Cómo ${clinica.nombre} protege los datos personales y de salud de sus pacientes.`}
+  actualizado="23 de noviembre de 2026"
+>
+  <h2>1. Quién es responsable de sus datos</h2>
+  <p>
+    <strong>{clinica.nombre}</strong>, unidad bajo la dirección médica de la {clinica.doctora.nombre}, con domicilio en{' '}
+    {unidad.direccion.calle}, {unidad.direccion.colonia}, {unidad.direccion.alcaldia}, CP {unidad.direccion.cp},{' '}
+    {unidad.direccion.ciudad}, es responsable del uso y protección de sus datos personales. Somos un establecimiento con
+    registro COFEPRIS {clinica.cofepris} y trabajamos bajo un sistema de gestión de calidad {clinica.iso}.
+  </p>
+
+  <h2>2. Qué datos recabamos</h2>
+  <p>
+    Este sitio web no tiene formularios ni recaba datos por sí mismo. Obtenemos sus datos cuando nos llama, nos escribe por
+    WhatsApp, agenda una cita en Doctoralia o acude a consulta o a la unidad de hemodiálisis:
+  </p>
+  <ul>
+    <li>Identificación y contacto: nombre, edad, sexo, domicilio, teléfono, correo electrónico e identificación oficial.</li>
+    <li>Datos de un familiar o contacto de emergencia.</li>
+    <li>Datos para facturación y, en su caso, de su aseguradora.</li>
+    <li>
+      <strong>Datos sensibles de salud:</strong> antecedentes, diagnóstico, estudios de laboratorio, tratamientos, medicamentos
+      y las notas de cada consulta y sesión.
+    </li>
+  </ul>
+
+  <h2>3. Para qué usamos sus datos</h2>
+  <p>Finalidades necesarias para atenderle:</p>
+  <ul>
+    <li>Brindarle atención médica: consulta, hemodiálisis, procedimientos y urgencias.</li>
+    <li>Integrar y conservar su expediente clínico conforme a la normatividad sanitaria.</li>
+    <li>Agendar, confirmar y dar seguimiento a sus citas y sesiones.</li>
+    <li>Comunicarnos con su familiar o contacto de emergencia cuando sea necesario.</li>
+    <li>Facturar y tramitar pagos o coberturas con su aseguradora.</li>
+    <li>Cumplir con las obligaciones legales y sanitarias que nos aplican.</li>
+  </ul>
+  <p>
+    Finalidades adicionales: encuestas de satisfacción y avisos sobre servicios de la clínica. Si no quiere que usemos sus
+    datos para esto, díganoslo en cualquier momento por los medios del punto 7. Su atención no se verá afectada.
+  </p>
+
+  <h2>4. Datos sensibles</h2>
+  <p>
+    Sus datos de salud sólo los tratamos con su consentimiento expreso, que le pedimos por escrito al abrir su expediente, y
+    sólo los conoce el personal que participa en su atención.
+  </p>
+
+  <h2>5. Con quién compartimos sus datos</h2>
+  <p>No vendemos ni rentamos sus datos. Sólo los compartimos:</p>
+  <ul>
+    <li>Con autoridades sanitarias o judiciales cuando la ley lo exija.</li>
+    <li>
+      Con otros médicos, laboratorios u hospitales cuando sea necesario para su diagnóstico, tratamiento o una urgencia.
+    </li>
+    <li>Con su aseguradora, sólo con su consentimiento, para tramitar su cobertura.</li>
+  </ul>
+
+  <h2>6. Cómo protegemos sus datos</h2>
+  <p>
+    Aplicamos medidas administrativas, técnicas y físicas para evitar su pérdida, uso indebido o acceso no autorizado.
+  </p>
+
+  <h2>7. Sus derechos (ARCO) y cómo ejercerlos</h2>
+  <p>
+    Usted puede <strong>acceder</strong> a sus datos, <strong>rectificarlos</strong> si están mal,{' '}
+    <strong>cancelarlos</strong> u <strong>oponerse</strong> a su uso, así como revocar su consentimiento o limitar el uso
+    de sus datos. Para hacerlo, presente una solicitud por escrito en la recepción de la unidad en {unidad.nombre}, o
+    llámenos al {telefonos} para indicarle el procedimiento. Su solicitud debe incluir:
+  </p>
+  <ul>
+    <li>Su nombre y un medio para responderle.</li>
+    <li>Una identificación oficial (o la de su representante y el documento que lo acredite).</li>
+    <li>Qué datos y qué derecho quiere ejercer.</li>
+  </ul>
+  <p>
+    Le responderemos en un plazo máximo de 20 días hábiles. Algunos datos no pueden cancelarse mientras la ley nos obligue a
+    conservar el expediente clínico.
+  </p>
+
+  <h2>8. Cookies</h2>
+  <p>
+    Este sitio no usa cookies propias ni herramientas de analítica. Algunos servicios de terceros que aparecen en él, como
+    los mapas de Google o los enlaces a Doctoralia, pueden usarlas. Consulte nuestra{' '}
+    <a href="/cookies">política de cookies</a>.
+  </p>
+
+  <h2>9. Cambios a este aviso</h2>
+  <p>Cualquier cambio a este aviso de privacidad lo publicaremos en esta misma página.</p>
+
+  <p>
+    Si considera que su derecho a la protección de sus datos personales ha sido vulnerado, puede acudir ante la autoridad
+    competente en materia de protección de datos personales.
+  </p>
+</Legal>

@@ -1,0 +1,79 @@
+---
+// Landing de la sede Coyoacán. Orden de secciones:
+// hero → emergencias 24 h → fotos → nosotros → ¿es para mí? → equipo → precio y servicios → reseñas → dudas → ubicaciones.
+import Base from '../layouts/Base.astro';
+import Header from '../components/Header.astro';
+import Hero from '../components/Hero.astro';
+import BandaEmergencias from '../components/BandaEmergencias.astro';
+import Identidad from '../components/Identidad.astro';
+import Galeria from '../components/Galeria.astro';
+import EsParaMi from '../components/EsParaMi.astro';
+import Equipo from '../components/Equipo.astro';
+import Modalidades from '../components/Modalidades.astro';
+import Nosotros from '../components/Nosotros.astro';
+import Resenas from '../components/Resenas.astro';
+import Faq from '../components/Faq.astro';
+import Ubicacion from '../components/Ubicacion.astro';
+import Footer from '../components/Footer.astro';
+import WhatsAppFlotante from '../components/WhatsAppFlotante.astro';
+import { clinica, telefonoPrincipal } from '../data/clinica';
+import { obtenerSede } from '../lib/sede';
+import { foto } from '../lib/imagenes';
+
+const sede = await obtenerSede();
+const unidad = sede.ubicaciones[0];
+
+const titulo = `Hemodiálisis en ${sede.alcaldia}, CDMX | ${clinica.nombre}`;
+const descripcion = `Hemodiálisis segura y accesible en ${sede.alcaldia} con la nefróloga ${clinica.doctora.nombre}. Turno matutino y emergencias de hemodiálisis las 24 horas.`;
+const imagen = foto(sede.fotoPortada.src, 1200);
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'MedicalClinic',
+    name: clinica.nombre,
+    url: Astro.site?.href,
+    image: imagen,
+    telephone: telefonoPrincipal.link,
+    medicalSpecialty: 'Renal',
+    openingHours: 'Mo-Sa 05:00-13:00',
+    sameAs: [clinica.doctoralia.url, clinica.facebook],
+    address: {
+      '@type': 'PostalAddress',
+      streetAddress: `${unidad.direccion.calle}, ${unidad.direccion.colonia}`,
+      addressLocality: unidad.direccion.alcaldia,
+      addressRegion: 'Ciudad de México',
+      postalCode: unidad.direccion.cp,
+      addressCountry: 'MX',
+    },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: sede.faqs.map((f) => ({
+      '@type': 'Question',
+      name: f.pregunta,
+      acceptedAnswer: { '@type': 'Answer', text: f.respuesta },
+    })),
+  },
+];
+---
+
+<Base titulo={titulo} descripcion={descripcion} imagen={imagen} jsonLd={jsonLd}>
+  <Header />
+  <main>
+    <Hero sede={sede} />
+    <BandaEmergencias />
+    <Identidad sede={sede} />
+    <Galeria fotos={sede.fotos} comodidades={sede.comodidades} />
+    <Nosotros />
+    <EsParaMi />
+    <Equipo equipo={sede.equipo} />
+    <Modalidades modalidades={sede.modalidades} servicios={sede.servicios} />
+    <Resenas resenas={sede.resenas} />
+    <Faq faqs={sede.faqs} />
+    <Ubicacion ubicaciones={sede.ubicaciones} />
+  </main>
+  <Footer sede={sede} />
+  <WhatsAppFlotante />
+</Base>

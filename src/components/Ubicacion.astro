@@ -1,0 +1,102 @@
+---
+// Las dos ubicaciones del perfil de Doctoralia: Coyoacán (hemodiálisis y consulta) y Tláhuac (solo consulta).
+import { clinica, telefonoPrincipal } from '../data/clinica';
+import type { Sede } from '../lib/sede';
+import Icono from './Icono.astro';
+import TituloSeccion from './TituloSeccion.astro';
+import BotonWhatsApp from './BotonWhatsApp.astro';
+
+interface Props {
+  ubicaciones: Sede['ubicaciones'];
+}
+
+const { ubicaciones } = Astro.props;
+// Mapa embebido de Google sin API key
+const mapaUrl = (busqueda: string) => `https://www.google.com/maps?q=${encodeURIComponent(busqueda)}&output=embed`;
+const comoLlegarUrl = (busqueda: string) =>
+  `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(busqueda)}`;
+---
+
+<section id="ubicacion" class="bg-fondo py-16 md:py-24">
+  <div class="contenedor">
+    <TituloSeccion etiqueta="Ubicaciones" titulo="Dónde" resaltado="atendemos" centrado />
+
+    <div class="mt-12 grid gap-6 lg:grid-cols-2">
+      {
+        ubicaciones.map((u, i) => (
+          <article class="flex flex-col overflow-hidden rounded-foto bg-white ring-1 ring-borde">
+            <!-- Qué se atiende en esta ubicación, arriba del mapa -->
+            <p
+              class:list={[
+                'flex items-center gap-2 px-6 py-3.5 font-black md:px-8',
+                i === 0 ? 'bg-primario text-white' : 'bg-primario-claro text-primario',
+              ]}
+            >
+              <Icono nombre={i === 0 ? 'Activity' : 'Stethoscope'} class="size-5 shrink-0" />
+              {u.servicio}
+            </p>
+            <iframe
+              title={`Mapa de ${clinica.nombre} en ${u.nombre}`}
+              src={mapaUrl(u.mapa)}
+              class="block h-64 w-full md:h-72"
+              loading="lazy"
+              referrerpolicy="no-referrer-when-downgrade"
+            />
+            <div class="flex flex-1 flex-col p-6 md:p-8">
+              <h3 class="text-2xl font-black text-oscuro">{u.nombre}</h3>
+              <p class="font-bold">{u.lugar}</p>
+
+              <ul class="mt-5 space-y-4">
+                <li class="flex gap-3">
+                  <Icono nombre="MapPin" class="mt-0.5 size-5 shrink-0 text-primario" />
+                  <address class="not-italic">
+                    {u.direccion.calle}, {u.direccion.colonia}
+                    <br />
+                    {u.direccion.alcaldia}, CP {u.direccion.cp}, {u.direccion.ciudad}
+                  </address>
+                </li>
+                <li class="flex gap-3">
+                  <Icono nombre="Clock" class="mt-0.5 size-5 shrink-0 text-primario" />
+                  <div>
+                    {u.horario.map((h) => (
+                      <p>
+                        <span class="font-bold text-oscuro">{h.dias}:</span> {h.horas}
+                      </p>
+                    ))}
+                  </div>
+                </li>
+                {u.notas.map((nota) => (
+                  <li class="flex gap-3">
+                    <Icono nombre="Info" class="mt-0.5 size-5 shrink-0 text-primario" />
+                    <p>{nota}</p>
+                  </li>
+                ))}
+              </ul>
+
+              <a
+                href={comoLlegarUrl(u.mapa)}
+                target="_blank"
+                rel="noopener"
+                class="mt-6 inline-flex w-fit items-center gap-2 font-bold text-primario underline"
+              >
+                <Icono nombre="Navigation" class="size-4" />
+                Cómo llegar
+              </a>
+            </div>
+          </article>
+        ))
+      }
+    </div>
+
+    <div class="mt-10 flex flex-wrap justify-center gap-3">
+      <BotonWhatsApp texto="Pide indicaciones por WhatsApp" mensaje={clinica.mensajes.ubicacion} tamano="lg" />
+      <a
+        href={`tel:${telefonoPrincipal.link}`}
+        class="inline-flex items-center gap-2 rounded-full px-7 py-3.5 font-bold text-primario ring-1 ring-primario transition hover:bg-primario-claro"
+      >
+        <Icono nombre="PhoneCall" class="size-5" />
+        Llamar al {telefonoPrincipal.numero}
+      </a>
+    </div>
+  </div>
+</section>

@@ -1,0 +1,110 @@
+---
+// Reseñas de dos fuentes:
+// - Doctoralia: calificación y número de opiniones reales del perfil de la doctora, con link para leerlas todas.
+//   Si se pega el código del widget de opiniones de Doctoralia en clinica.ts, se muestran aquí mismo.
+// - Google: se copian a mano las 3 a 6 mejores del perfil de Google Maps (hoy son de ejemplo).
+import { siGoogle } from 'simple-icons';
+import { clinica } from '../data/clinica';
+import type { Sede } from '../lib/sede';
+import Icono from './Icono.astro';
+import TituloSeccion from './TituloSeccion.astro';
+
+interface Props {
+  resenas: Sede['resenas'];
+}
+
+const { resenas } = Astro.props;
+const { doctoralia, googlePerfil } = clinica;
+---
+
+<section id="resenas" class="bg-salvia py-16 md:py-24">
+  <div class="contenedor">
+    <TituloSeccion etiqueta="Reseñas" titulo="Lo que dicen" resaltado="nuestros pacientes" centrado />
+
+    <!-- Doctoralia: datos reales del perfil -->
+    <div class="mt-10 rounded-foto bg-white p-7 ring-1 ring-borde md:p-9">
+      <div class="flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
+        <div>
+          <p class="text-sm font-black tracking-[0.12em] text-primario uppercase">Opiniones verificadas en Doctoralia</p>
+          <p class="mt-2 flex flex-wrap items-center gap-3">
+            <span class="text-5xl font-black text-oscuro">{doctoralia.calificacion.toFixed(1)}</span>
+            <span class="flex" aria-label={`${doctoralia.calificacion} de 5 estrellas en Doctoralia`}>
+              {Array.from({ length: 5 }).map(() => <Icono nombre="Star" class="size-6 fill-amber-400 text-amber-400" />)}
+            </span>
+            <span class="font-bold text-oscuro">{doctoralia.opiniones} opiniones de pacientes</span>
+          </p>
+          <p class="mt-4 font-bold text-oscuro">Lo más mencionado por los pacientes:</p>
+          <ul class="mt-2 flex flex-wrap gap-2">
+            {
+              doctoralia.masMencionado.map((m) => (
+                <li class="rounded-full bg-primario-claro px-4 py-1.5 text-sm font-bold text-primario">{m}</li>
+              ))
+            }
+          </ul>
+        </div>
+        <a
+          href={`${doctoralia.url}#profile-reviews`}
+          target="_blank"
+          rel="noopener"
+          class="inline-flex shrink-0 items-center justify-center gap-2 rounded-full bg-primario px-7 py-3.5 font-bold text-white transition hover:bg-oscuro"
+        >
+          Leer las {doctoralia.opiniones} opiniones
+          <Icono nombre="ExternalLink" class="size-5" />
+        </a>
+      </div>
+      {doctoralia.widget && <div class="mt-8 flex justify-center" set:html={doctoralia.widget} />}
+    </div>
+
+    <!-- Google -->
+    <div
+      class="mx-auto mt-12 flex w-fit flex-wrap items-center justify-center gap-x-4 gap-y-2 rounded-full bg-white px-6 py-3 ring-1 ring-borde"
+    >
+      <svg class="size-6" viewBox="0 0 24 24" fill={`#${siGoogle.hex}`} aria-hidden="true">
+        <path d={siGoogle.path}></path>
+      </svg>
+      <span class="text-2xl font-black text-oscuro">{resenas.calificacion.toFixed(1)}</span>
+      <span class="flex" aria-label={`${resenas.calificacion} de 5 estrellas en Google`}>
+        {Array.from({ length: 5 }).map(() => <Icono nombre="Star" class="size-5 fill-amber-400 text-amber-400" />)}
+      </span>
+      {
+        googlePerfil && (
+          <a href={googlePerfil} target="_blank" rel="noopener" class="text-sm font-bold text-primario underline">
+            Ver todas en Google
+          </a>
+        )
+      }
+    </div>
+
+    {
+      clinica.ejemplo && (
+        <p class="mt-4 text-center text-sm font-bold text-primario">
+          Reseñas de Google de ejemplo: se reemplazan por las reales del perfil de Google Maps.
+        </p>
+      )
+    }
+
+    <div class="mt-8 grid gap-6 md:grid-cols-3">
+      {
+        resenas.items.map((r) => (
+          <figure class="flex flex-col rounded-foto bg-white p-7 ring-1 ring-borde">
+            <span class="flex" aria-label={`${r.estrellas} de 5 estrellas`}>
+              {Array.from({ length: r.estrellas }).map(() => (
+                <Icono nombre="Star" class="size-5 fill-amber-400 text-amber-400" />
+              ))}
+            </span>
+            <blockquote class="mt-4 flex-1 leading-relaxed">“{r.texto}”</blockquote>
+            <figcaption class="mt-6 flex items-center gap-3">
+              <span class="grid size-10 place-items-center rounded-full bg-primario-claro font-black text-primario">
+                {r.nombre.charAt(0)}
+              </span>
+              <span>
+                <span class="block font-bold text-oscuro">{r.nombre}</span>
+                <span class="block text-sm">{r.fecha}</span>
+              </span>
+            </figcaption>
+          </figure>
+        ))
+      }
+    </div>
+  </div>
+</section>

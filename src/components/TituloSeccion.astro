@@ -1,0 +1,20 @@
+---
+// Título a dos tonos, el recurso que más repite la referencia:
+// "Conoce a tu equipo" en oscuro + "multidisciplinario" en el color principal.
+interface Props {
+  etiqueta?: string;
+  titulo: string;
+  resaltado?: string;
+  centrado?: boolean;
+}
+
+const { etiqueta, titulo, resaltado, centrado = false } = Astro.props;
+---
+
+<div class:list={['max-w-2xl', centrado && 'mx-auto text-center']}>
+  {etiqueta && <p class="mb-3 text-sm font-black uppercase tracking-[0.14em] text-primario">{etiqueta}</p>}
+  <h2 class="text-3xl leading-tight font-black text-oscuro md:text-4xl">
+    {titulo}{resaltado && ' '}{resaltado && <span class="text-primario">{resaltado}</span>}
+  </h2>
+  <slot />
+</div>

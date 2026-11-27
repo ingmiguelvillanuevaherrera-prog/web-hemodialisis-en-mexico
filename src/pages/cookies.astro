@@ -1,0 +1,40 @@
+---
+import Legal from '../layouts/Legal.astro';
+import { clinica } from '../data/clinica';
+---
+
+<Legal
+  titulo="Política de cookies"
+  descripcion={`Qué cookies usa el sitio de ${clinica.nombre} y cómo controlarlas.`}
+  actualizado="23 de noviembre de 2026"
+>
+  <h2>Qué son las cookies</h2>
+  <p>
+    Son pequeños archivos que algunos sitios guardan en su navegador para recordar información, por ejemplo sus
+    preferencias o sus visitas anteriores.
+  </p>
+
+  <h2>Cookies de este sitio</h2>
+  <p>
+    Este sitio <strong>no usa cookies propias</strong>, ni de analítica ni de publicidad. Lo único que guarda en su
+    navegador es que usted ya cerró el aviso de cookies, para no mostrárselo de nuevo. Ese dato se queda en su equipo y no
+    se envía a ningún servidor.
+  </p>
+
+  <h2>Cookies de terceros</h2>
+  <p>Algunos servicios que aparecen en el sitio pertenecen a otras empresas y pueden usar sus propias cookies:</p>
+  <ul>
+    <li><strong>Google Maps</strong>, en los mapas de nuestras ubicaciones.</li>
+    <li><strong>WhatsApp</strong>, cuando da clic en un botón para escribirnos.</li>
+    <li><strong>Doctoralia</strong>, en el recuadro de opiniones de la doctora y cuando abre su perfil.</li>
+  </ul>
+  <p>Cada una de estas empresas tiene su propia política de privacidad y de cookies.</p>
+
+  <h2>Cómo controlarlas</h2>
+  <p>
+    Puede bloquear o borrar las cookies, incluidas las de terceros, desde la configuración de su navegador. Si las
+    bloquea, el sitio seguirá funcionando, aunque los mapas podrían no mostrarse.
+  </p>
+
+  <p>Para saber cómo tratamos sus datos personales, consulte nuestro <a href="/aviso-de-privacidad">aviso de privacidad</a>.</p>
+</Legal>

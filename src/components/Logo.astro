@@ -1,0 +1,50 @@
+---
+// Logo de la clínica: el ícono del riñón (public/logo.png) junto al nombre.
+// - Sobre fondo blanco (header) va en su color original.
+// - Sobre fondos oscuros (inicio y footer) va en beige, sin recuadro: se pinta con una máscara CSS,
+//   así el mismo archivo sirve para cualquier color.
+import { clinica } from '../data/clinica';
+import { rutaLogo } from '../lib/logo';
+import Icono from './Icono.astro';
+
+interface Props {
+  /** Fondo oscuro: ícono beige y texto claro */
+  claro?: boolean;
+  /** Versión grande del inicio: solo el ícono, en beige */
+  grande?: boolean;
+}
+
+const { claro = false, grande = false } = Astro.props;
+const logo = rutaLogo();
+const mascara = logo
+  ? `-webkit-mask: url(${logo}) center / contain no-repeat; mask: url(${logo}) center / contain no-repeat;`
+  : '';
+---
+
+{
+  grande ? (
+    logo ? (
+      <span role="img" aria-label={clinica.nombre} class="block h-80 w-44 bg-beige" style={mascara} />
+    ) : (
+      <Icono nombre="Flower2" class="size-40 text-beige" />
+    )
+  ) : (
+    <span class="flex items-center gap-2.5 whitespace-nowrap">
+      {logo && claro && <span aria-hidden="true" class="block h-11 w-6 shrink-0 bg-beige" style={mascara} />}
+      {logo && !claro && <img src={logo} alt="" class="h-11 w-auto shrink-0" />}
+      {!logo && (
+        <span class="grid size-10 shrink-0 place-items-center rounded-full bg-primario-claro text-primario">
+          <Icono nombre="Flower2" class="size-5" />
+        </span>
+      )}
+      <span class="leading-none">
+        <span class:list={['block text-lg leading-none font-black tracking-tight', claro ? 'text-beige' : 'text-primario']}>
+          {clinica.logoTexto.principal}
+        </span>
+        <span class:list={['block text-sm leading-tight font-bold', claro ? 'text-white/75' : 'text-oscuro']}>
+          {clinica.logoTexto.secundario}
+        </span>
+      </span>
+    </span>
+  )
+}

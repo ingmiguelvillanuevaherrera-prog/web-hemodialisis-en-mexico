@@ -1,0 +1,28 @@
+---
+// Franja de urgencias justo debajo del hero (se queda en su lugar, no sigue al scroll),
+// con un botón de llamada por cada teléfono.
+import { clinica } from '../data/clinica';
+import Icono from './Icono.astro';
+import BotonLlamada from './BotonLlamada.astro';
+---
+
+<section class="bg-primario text-white" aria-label="Emergencias de hemodiálisis">
+  <div class="contenedor flex flex-col gap-5 py-6 lg:flex-row lg:items-center lg:justify-between">
+    <div class="flex items-center gap-4">
+      <span class="grid size-12 shrink-0 place-items-center rounded-full bg-white/15">
+        <Icono nombre="Siren" class="size-6" />
+      </span>
+      <div>
+        <p class="text-xl font-black md:text-2xl">Emergencias de hemodiálisis 24 horas</p>
+        <p class="text-white/80">Llámanos a cualquier hora, todos los días.</p>
+      </div>
+    </div>
+    <div class="flex flex-wrap gap-3">
+      {
+        clinica.telefonos.map((tel) => (
+          <BotonLlamada numero={tel.numero} link={tel.link} variante="blanco" tamano="lg" />
+        ))
+      }
+    </div>
+  </div>
+</section>

@@ -1,0 +1,13 @@
+---
+import { siWhatsapp } from 'simple-icons';
+
+interface Props {
+  class?: string;
+}
+
+const { class: clase = 'size-5' } = Astro.props;
+---
+
+<svg class={clase} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false">
+  <path d={siWhatsapp.path}></path>
+</svg>

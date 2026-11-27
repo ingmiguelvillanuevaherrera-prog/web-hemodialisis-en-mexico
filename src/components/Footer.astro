@@ -1,0 +1,105 @@
+---
+import { clinica } from '../data/clinica';
+import type { Sede } from '../lib/sede';
+import Logo from './Logo.astro';
+import Icono from './Icono.astro';
+import BotonWhatsApp from './BotonWhatsApp.astro';
+
+interface Props {
+  sede: Sede;
+}
+
+const { sede } = Astro.props;
+const principal = sede.ubicaciones[0];
+const anio = new Date().getFullYear();
+---
+
+<footer class="bg-oscuro text-white/75">
+  <div class="contenedor grid gap-10 py-14 md:grid-cols-2 lg:grid-cols-[1.3fr_1fr_1.3fr]">
+    <div>
+      <a href="/" aria-label={`${clinica.nombre}, inicio`}><Logo claro /></a>
+      <p class="mt-5 max-w-xs">Hemodiálisis segura y accesible en {sede.alcaldia}, al sur de la Ciudad de México.</p>
+      <p class="mt-4 font-manuscrita text-lg leading-relaxed text-beige">{clinica.eslogan.join(' ')}</p>
+      <div class="mt-5 flex items-center gap-4">
+        <span class="shrink-0 rounded-xl bg-white p-1.5">
+          <img
+            src={clinica.nosotros.certificacion.sello}
+            alt="Certificado por el Consejo de Salubridad General"
+            width="198"
+            height="217"
+            loading="lazy"
+            class="h-16 w-auto"
+          />
+        </span>
+        <ul class="space-y-1 text-sm">
+          <li class="font-bold text-white">Certificada por el CSG</li>
+          <li>COFEPRIS {clinica.cofepris}</li>
+          <li>Sistema de calidad {clinica.iso}</li>
+        </ul>
+      </div>
+    </div>
+
+    <nav aria-label="Pie de página">
+      <p class="font-black text-white">Navegación</p>
+      <ul class="mt-4 space-y-2">
+        {
+          clinica.navegacion.map((enlace) => (
+            <li>
+              <a class="transition-colors hover:text-white" href={`/${enlace.href}`}>
+                {enlace.texto}
+              </a>
+            </li>
+          ))
+        }
+        <li>
+          <a class="transition-colors hover:text-white" href={clinica.doctoralia.url} target="_blank" rel="noopener">
+            Perfil en Doctoralia
+          </a>
+        </li>
+        <li>
+          <a class="transition-colors hover:text-white" href={clinica.facebook} target="_blank" rel="noopener">
+            Facebook
+          </a>
+        </li>
+      </ul>
+    </nav>
+
+    <div>
+      <p class="font-black text-white">Contacto</p>
+      <ul class="mt-4 space-y-2">
+        <li>{principal.direccion.calle}, {principal.direccion.colonia}, {principal.direccion.alcaldia}</li>
+        {
+          principal.horario.map((h) => (
+            <li>
+              {h.dias}: {h.horas}
+            </li>
+          ))
+        }
+        {
+          clinica.telefonos.map((tel) => (
+            <li>
+              <a href={`tel:${tel.link}`} class="inline-flex items-center gap-2 font-bold text-white hover:underline">
+                <Icono nombre="PhoneCall" class="size-4" />
+                {tel.numero}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+      <BotonWhatsApp texto="Escríbenos por WhatsApp" class="mt-5" />
+    </div>
+  </div>
+
+  <!-- El texto va a la izquierda para que el botón flotante de WhatsApp no lo tape -->
+  <div class="bg-primario">
+    <div class="contenedor py-4 text-sm text-white">
+      <div class="pr-20">
+        <p>© {anio} {clinica.nombre}. Todos los derechos reservados.</p>
+        <p class="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-white/85">
+          <a href="/aviso-de-privacidad" class="underline hover:text-white">Aviso de privacidad</a>
+          <a href="/cookies" class="underline hover:text-white">Política de cookies</a>
+        </p>
+      </div>
+    </div>
+  </div>
+</footer>

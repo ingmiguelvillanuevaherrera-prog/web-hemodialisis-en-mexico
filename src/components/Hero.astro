@@ -1,0 +1,88 @@
+---
+// Hero: foto de fondo difuminada y oscurecida (para que no compita con el logo), título con la palabra clave
+// local y horario destacado. A la derecha, el logo en beige, una línea fina y el eslogan en cursiva
+// legible (Courgette).
+import { clinica, telefonoPrincipal } from '../data/clinica';
+import type { Sede } from '../lib/sede';
+import { foto, srcset } from '../lib/imagenes';
+import Icono from './Icono.astro';
+import Logo from './Logo.astro';
+import BotonWhatsApp from './BotonWhatsApp.astro';
+import BotonLlamada from './BotonLlamada.astro';
+
+interface Props {
+  sede: Sede;
+}
+
+const { sede } = Astro.props;
+---
+
+<section class="relative isolate overflow-hidden bg-oscuro">
+  <img
+    src={foto(sede.fotoPortada.src, 1600)}
+    srcset={srcset(sede.fotoPortada.src, [800, 1200, 1600, 2000])}
+    sizes="100vw"
+    alt=""
+    class="absolute inset-0 -z-10 size-full scale-105 object-cover blur-[3px]"
+    fetchpriority="high"
+  />
+  <div class="absolute inset-0 -z-10 bg-oscuro/85"></div>
+  <!-- Luz suave detrás del logo -->
+  <div
+    class="absolute inset-y-0 right-0 -z-10 hidden w-1/2 bg-[radial-gradient(circle_at_center,rgba(244,232,222,0.12),transparent_60%)] lg:block"
+  ></div>
+
+  <div class="contenedor grid items-center gap-10 py-16 md:py-24 lg:grid-cols-[1.4fr_1fr] lg:py-28">
+    <div>
+      <p
+        class="mb-5 inline-flex items-center gap-2 rounded-full bg-white/10 px-4 py-1.5 text-sm font-bold text-white ring-1 ring-white/25"
+      >
+        <Icono nombre="MapPin" class="size-4" />
+        {sede.alcaldia}, {sede.zona}
+      </p>
+      <h1 class="max-w-3xl text-4xl leading-[1.1] font-black text-white md:text-5xl lg:text-[3.25rem]">
+        Hemodiálisis en {sede.alcaldia} segura y accesible
+      </h1>
+      <!-- En celular el eslogan va aquí; en pantallas grandes va a la derecha, junto al logo -->
+      <p class="mt-5 font-manuscrita text-[1.75rem] leading-snug text-beige lg:hidden">
+        {clinica.eslogan.join(' ')}
+      </p>
+      <p class="mt-5 max-w-2xl text-lg text-white/85 md:text-xl">{sede.intro}</p>
+      <p class="mt-3 flex items-center gap-2 text-lg font-black text-white">
+        <Icono nombre="Clock" class="size-5 shrink-0" />
+        {sede.horarioDestacado}
+      </p>
+
+      <div class="mt-8 flex flex-wrap gap-3">
+        <BotonWhatsApp texto="Escríbenos por WhatsApp" variante="blanco" tamano="lg" />
+        <BotonLlamada
+          numero={telefonoPrincipal.numero}
+          link={telefonoPrincipal.link}
+          texto="Llamar ahora"
+          variante="contorno-blanco"
+          tamano="lg"
+        />
+      </div>
+
+      <ul class="mt-9 flex flex-wrap gap-x-8 gap-y-3 text-sm font-bold text-white/90">
+        {
+          sede.destacados.map((texto) => (
+            <li class="flex items-center gap-2">
+              <Icono nombre="CircleCheck" class="size-5 text-primario-claro" />
+              {texto}
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+
+    <!-- Derecha: logo, línea fina y eslogan, centrados uno sobre otro -->
+    <div class="hidden flex-col items-center gap-6 text-center lg:flex">
+      <Logo grande />
+      <span class="h-px w-24 bg-beige/60"></span>
+      <p class="font-manuscrita text-[2rem] leading-[1.4] text-beige xl:text-[2.25rem]">
+        {clinica.eslogan[0]}<br />{clinica.eslogan[1]}
+      </p>
+    </div>
+  </div>
+</section>

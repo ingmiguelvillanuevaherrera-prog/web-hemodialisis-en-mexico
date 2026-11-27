@@ -1,0 +1,43 @@
+---
+// Aviso de cookies. Se muestra hasta que el visitante da "Entendido" (se recuerda en su navegador).
+---
+
+<div
+  id="aviso-cookies"
+  role="region"
+  aria-label="Aviso de cookies"
+  hidden
+  class="fixed bottom-3 left-3 right-24 z-50 rounded-foto bg-white p-4 text-sm shadow-xl ring-1 ring-borde sm:right-auto sm:max-w-sm"
+>
+  <p>
+    Este sitio no usa cookies propias. Los mapas de Google y el recuadro de opiniones de Doctoralia pueden usar cookies de
+    terceros.{' '}
+    <a href="/cookies" class="font-bold text-primario underline">Más información</a>
+  </p>
+  <button
+    type="button"
+    data-cerrar
+    class="mt-3 rounded-full bg-primario px-5 py-2 font-bold text-white transition hover:bg-oscuro"
+  >
+    Entendido
+  </button>
+</div>
+
+<script>
+  const aviso = document.getElementById('aviso-cookies');
+  let visto = false;
+  try {
+    visto = localStorage.getItem('aviso-cookies') === 'ok';
+  } catch {
+    // Sin almacenamiento disponible: se muestra el aviso en cada visita
+  }
+  if (aviso && !visto) aviso.hidden = false;
+  aviso?.querySelector('[data-cerrar]')?.addEventListener('click', () => {
+    aviso.hidden = true;
+    try {
+      localStorage.setItem('aviso-cookies', 'ok');
+    } catch {
+      // nada que guardar
+    }
+  });
+</script>
