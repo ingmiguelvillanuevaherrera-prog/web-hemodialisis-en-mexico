@@ -1,5 +1,4 @@
 User-agent: *
 Allow: /
 
-# TODO: cambiar por el dominio real
-Sitemap: https://clinica-hemodialisis-demo.netlify.app/sitemap-index.xml
+Sitemap: https://hemodialisismexico.com.mx/sitemap-index.xml
