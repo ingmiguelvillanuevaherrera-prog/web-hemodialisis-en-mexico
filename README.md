@@ -35,4 +35,12 @@ Mientras `ejemplo: true` en `src/data/clinica.ts`, la web muestra una barra de "
 
 ## Publicación
 
-Netlify: `npm run build` y luego `npx netlify-cli deploy --prod --dir dist --no-build`.
+Sitio: https://hemodialisismexico.com.mx
+
+Netlify está conectado a este repo: **cada push a `main` se publica solo** (unos 2 minutos).
+Los pull requests generan una vista previa privada antes de llegar a producción.
+
+- Dominio: registrado en Akky a nombre de la Dra. Zaragoza.
+- DNS: Netlify DNS (`dns1` a `dns4.p06.nsone.net`). Los registros nuevos (por ejemplo, los del correo) se agregan
+  en Netlify, no en Akky.
+- HTTPS: certificado automático de Netlify.
