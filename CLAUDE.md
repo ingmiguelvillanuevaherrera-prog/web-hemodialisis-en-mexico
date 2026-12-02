@@ -5,16 +5,24 @@ Contexto para trabajar en este proyecto con Claude desde cualquier computadora. 
 ## Qué es
 Landing de la unidad de hemodiálisis **"Hemodiálisis en México"**, dirigida por la nefróloga
 **Dra. Rosa María Zaragoza Rodríguez**. Es un cliente real en Coyoacán, CDMX.
-- Sitio publicado: https://clinica-hemodialisis-demo.netlify.app (es vista previa: todavía no tiene dominio propio).
+- Sitio publicado: https://hemodialisismexico.com.mx (sigue con `ejemplo: true`, ver abajo).
 - Repo: `ingmiguelvillanuevaherrera-prog/web-hemodialisis-en-mexico`.
 
 ## Stack y comandos
 - Astro 7 + Tailwind 4, sitio estático. Node ≥ 22.
 - `npm install` · `npm run dev` (http://localhost:4321) · `npm run build` (genera `dist/`).
-- **Publicar en Netlify:** `npm run build` y luego `npx netlify-cli deploy --prod --dir dist --no-build`.
-  En una computadora nueva, antes: `npx netlify-cli login` y
-  `npx netlify-cli link --id 5eee6498-88cd-43b6-8e2d-e88979cac33f`.
-- **Publica solo cuando Miguel lo pida.** Siempre se le pregunta antes de subir cambios a Netlify.
+
+## Publicación y dominio
+- **Netlify:** proyecto `web-hemodialisis-en-mexico` en el equipo `ingmiguelvillanuevaherrera-prog` (se entra con
+  GitHub). Está conectado a este repo: **cada push a `main` se publica solo**. Los PR generan una vista previa privada.
+- **Push a `main` solo cuando Miguel lo pida**, porque eso es publicar. Para revisar cambios antes, usar una rama y un PR.
+- El plan Free de Netlify da 300 créditos al mes y cada publicación a producción gasta 15. Si se acaban, Netlify pausa
+  el sitio hasta el mes siguiente. Conviene juntar cambios en un solo push.
+- **Dominio:** `hemodialisismexico.com.mx`, registrado en Akky a nombre de la Dra. Zaragoza (registro del 27/11/2026).
+  `www` redirige al dominio sin `www`.
+- **DNS:** Netlify DNS (`dns1` a `dns4.p06.nsone.net`, puestos en Akky). Los registros nuevos (correo, verificaciones
+  de Google) se agregan en Netlify, no en Akky. No hace falta el "DNS Personalizado" de pago de Akky.
+- **HTTPS:** certificado automático de Netlify.
 
 ## Dónde se cambia cada cosa
 | Qué | Archivo |
@@ -53,11 +61,13 @@ Landing de la unidad de hemodiálisis **"Hemodiálisis en México"**, dirigida p
 - Pide precisión: no inventar datos de la clínica. Lo que no se sepa se marca como pendiente.
 
 ## Git
-- Rama `main` = lo publicado.
+- Rama `main` = lo publicado (Netlify publica cada push).
 - **Commits y PRs sin línea `Co-Authored-By` ni firma de Claude Code.**
 
 ## Pendiente
 - Fotos reales de la unidad, reseñas reales de Google y confirmar que el 55 1954 8929 tiene WhatsApp.
-- Dominio `.com.mx` en Akky y correo con Google Workspace, conectados a Netlify.
+- Cuando estén las fotos y las reseñas: `ejemplo: false` y dar de alta el sitio en Google Search Console.
+- Correo con el dominio (Google Workspace u otra opción más barata); sus registros van en Netlify DNS.
+- Borrar el demo viejo `clinica-hemodialisis-demo.netlify.app` (está en otra cuenta de Netlify de Miguel).
 - Revisión del aviso de privacidad por un abogado.
-- Documentación para entregar el proyecto y transferir el repo a la clínica.
+- Documentación para entregar el proyecto y transferir el repo y el proyecto de Netlify a la clínica.
