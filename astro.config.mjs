@@ -5,8 +5,8 @@ import sitemap from '@astrojs/sitemap';
 
 // https://astro.build/config
 export default defineConfig({
-  // Vista previa en Netlify. TODO: cambiar por el dominio real de la clínica cuando lo compren
-  site: 'https://clinica-hemodialisis-demo.netlify.app',
+  // Dominio de la clínica (registrado en Akky, DNS en Netlify)
+  site: 'https://hemodialisismexico.com.mx',
   integrations: [sitemap()],
   vite: {
     plugins: [tailwindcss()],
