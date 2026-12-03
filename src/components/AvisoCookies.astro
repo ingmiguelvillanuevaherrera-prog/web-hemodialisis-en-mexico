@@ -1,43 +1,196 @@
 ---
-// Aviso de cookies. Se muestra hasta que el visitante da "Entendido" (se recuerda en su navegador).
+// Banner de cookies con permiso previo.
+// - Google Analytics 4 sólo se carga si la persona da "Aceptar". Si rechaza, no se manda nada a Google.
+// - La decisión se guarda en este navegador (localStorage "hd_consentimiento") junto con la versión de la política.
+//   Si la versión cambia (clinica.politicaCookies.version), se vuelve a preguntar.
+// - El link "Preferencias de cookies" del footer vuelve a abrir el banner para cambiar la decisión.
+// - Con permiso, los clics a WhatsApp y a llamar se mandan a Analytics como eventos (clic_whatsapp, clic_llamada).
+// El ID de medición viene de la variable de entorno PUBLIC_GA_MEASUREMENT_ID. Si no está, no hay banner ni Analytics.
+import { clinica } from '../data/clinica';
+
+const gaId = import.meta.env.PUBLIC_GA_MEASUREMENT_ID ?? '';
 ---
 
-<div
-  id="aviso-cookies"
-  role="region"
-  aria-label="Aviso de cookies"
-  hidden
-  class="fixed bottom-3 left-3 right-24 z-50 rounded-foto bg-white p-4 text-sm shadow-xl ring-1 ring-borde sm:right-auto sm:max-w-sm"
->
-  <p>
-    Este sitio no usa cookies propias. Los mapas de Google y el recuadro de opiniones de Doctoralia pueden usar cookies de
-    terceros.{' '}
-    <a href="/cookies" class="font-bold text-primario underline">Más información</a>
-  </p>
-  <button
-    type="button"
-    data-cerrar
-    class="mt-3 rounded-full bg-primario px-5 py-2 font-bold text-white transition hover:bg-oscuro"
-  >
-    Entendido
-  </button>
-</div>
+{
+  gaId && (
+    <div
+      id="aviso-cookies"
+      role="dialog"
+      aria-labelledby="aviso-cookies-titulo"
+      aria-describedby="aviso-cookies-texto"
+      data-ga-id={gaId}
+      data-version={clinica.politicaCookies.version}
+      hidden
+      class="fixed right-24 bottom-3 left-3 z-50 rounded-foto bg-white p-5 text-sm shadow-xl ring-1 ring-borde sm:right-auto sm:max-w-md"
+    >
+      <p id="aviso-cookies-titulo" class="text-base font-black text-oscuro">
+        ¿Nos ayuda a mejorar la página?
+      </p>
+      <p id="aviso-cookies-texto" class="mt-1 leading-relaxed">
+        Con su permiso, usamos Google Analytics para saber cuántas personas visitan la página y qué botones usan. Es
+        anónimo y sólo se activa si usted acepta.{' '}
+        <a href="/cookies" class="font-bold text-primario underline">
+          Política de cookies
+        </a>
+      </p>
+      <div class="mt-4 flex gap-2">
+        <button
+          type="button"
+          data-decision="aceptado"
+          class="flex-1 rounded-full bg-primario px-5 py-2 font-bold text-white transition hover:bg-oscuro"
+        >
+          Aceptar
+        </button>
+        <button
+          type="button"
+          data-decision="rechazado"
+          class="flex-1 rounded-full px-5 py-2 font-bold text-primario ring-1 ring-primario transition hover:bg-primario-claro"
+        >
+          Rechazar
+        </button>
+      </div>
+    </div>
+  )
+}
 
 <script>
-  const aviso = document.getElementById('aviso-cookies');
-  let visto = false;
-  try {
-    visto = localStorage.getItem('aviso-cookies') === 'ok';
-  } catch {
-    // Sin almacenamiento disponible: se muestra el aviso en cada visita
+  type Decision = 'aceptado' | 'rechazado';
+  interface Registro {
+    id: string;
+    decision: Decision;
+    version: string;
+    fecha: string;
   }
-  if (aviso && !visto) aviso.hidden = false;
-  aviso?.querySelector('[data-cerrar]')?.addEventListener('click', () => {
-    aviso.hidden = true;
+
+  const CLAVE = 'hd_consentimiento';
+  const ventana = window as unknown as Record<string, unknown> & {
+    dataLayer?: unknown[];
+    gtag?: (...args: unknown[]) => void;
+  };
+
+  const aviso = document.getElementById('aviso-cookies');
+  const gaId = aviso?.dataset.gaId ?? '';
+  const version = aviso?.dataset.version ?? '';
+
+  /** Lee lo que haya guardado, sea de la versión que sea. */
+  function leerGuardado(): Registro | null {
     try {
-      localStorage.setItem('aviso-cookies', 'ok');
+      return JSON.parse(localStorage.getItem(CLAVE) ?? 'null');
     } catch {
-      // nada que guardar
+      return null;
     }
+  }
+
+  /** La decisión vale sólo si es de la versión actual de la política. */
+  function decisionVigente(): Decision | null {
+    const registro = leerGuardado();
+    return registro && registro.version === version ? registro.decision : null;
+  }
+
+  function guardar(decision: Decision) {
+    const registro: Registro = {
+      // Se conserva el mismo id aunque la persona cambie de opinión
+      id: leerGuardado()?.id ?? crypto.randomUUID(),
+      decision,
+      version,
+      fecha: new Date().toISOString(),
+    };
+    try {
+      localStorage.setItem(CLAVE, JSON.stringify(registro));
+    } catch {
+      // Sin almacenamiento disponible: la decisión vale sólo para esta visita
+    }
+  }
+
+  function cargarAnalytics() {
+    if (!gaId || ventana.gtag) return;
+    ventana[`ga-disable-${gaId}`] = false;
+    ventana.dataLayer = ventana.dataLayer ?? [];
+    ventana.gtag = function gtag() {
+      // gtag necesita recibir el objeto `arguments` tal cual
+      // eslint-disable-next-line prefer-rest-params
+      ventana.dataLayer!.push(arguments);
+    };
+    ventana.gtag('consent', 'default', {
+      analytics_storage: 'granted',
+      ad_storage: 'denied',
+      ad_user_data: 'denied',
+      ad_personalization: 'denied',
+    });
+    ventana.gtag('js', new Date());
+    ventana.gtag('config', gaId, { allow_google_signals: false, allow_ad_personalization_signals: false });
+
+    const script = document.createElement('script');
+    script.async = true;
+    script.src = `https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(gaId)}`;
+    document.head.appendChild(script);
+  }
+
+  function apagarAnalytics() {
+    if (gaId) ventana[`ga-disable-${gaId}`] = true;
+    ventana.gtag?.('consent', 'update', { analytics_storage: 'denied' });
+    // Borra las cookies que Analytics haya dejado (_ga y _ga_<ID>)
+    const host = location.hostname;
+    const dominios = ['', host, `.${host.replace(/^www\./, '')}`];
+    document.cookie
+      .split(';')
+      .map((galleta) => galleta.split('=')[0].trim())
+      .filter((nombre) => nombre === '_ga' || nombre.startsWith('_ga_'))
+      .forEach((nombre) =>
+        dominios.forEach((dominio) => {
+          document.cookie = `${nombre}=; Max-Age=0; path=/${dominio ? `; domain=${dominio}` : ''}`;
+        }),
+      );
+  }
+
+  function mostrarAviso() {
+    if (!aviso) return;
+    aviso.hidden = false;
+    aviso.querySelector<HTMLButtonElement>('[data-decision]')?.focus();
+  }
+
+  // Al cargar la página
+  const decision = decisionVigente();
+  if (decision === 'aceptado') cargarAnalytics();
+  if (aviso && !decision) aviso.hidden = false;
+
+  aviso?.querySelectorAll<HTMLButtonElement>('[data-decision]').forEach((boton) =>
+    boton.addEventListener('click', () => {
+      const elegida = boton.dataset.decision as Decision;
+      guardar(elegida);
+      aviso.hidden = true;
+      if (elegida === 'aceptado') cargarAnalytics();
+      else apagarAnalytics();
+    }),
+  );
+
+  // "Preferencias de cookies" en el footer
+  document
+    .querySelectorAll('[data-preferencias-cookies]')
+    .forEach((boton) => boton.addEventListener('click', mostrarAviso));
+
+  // Eventos de contacto: sólo si hay permiso y Analytics está cargado
+  document.addEventListener('click', (evento) => {
+    if (!ventana.gtag || decisionVigente() !== 'aceptado') return;
+    const enlace = (evento.target as Element | null)?.closest?.('a');
+    if (!enlace) return;
+    const href = enlace.getAttribute('href') ?? '';
+    const esWhatsApp = href.startsWith('https://wa.me/');
+    const esLlamada = href.startsWith('tel:');
+    if (!esWhatsApp && !esLlamada) return;
+
+    const contenedor = enlace.closest('header, footer, section');
+    const ubicacion =
+      contenedor?.id ||
+      contenedor?.getAttribute('aria-label') ||
+      (contenedor && contenedor === document.querySelector('main > section') ? 'inicio' : '') ||
+      contenedor?.tagName.toLowerCase() ||
+      'boton-flotante';
+
+    ventana.gtag(
+      'event',
+      esWhatsApp ? 'clic_whatsapp' : 'clic_llamada',
+      esWhatsApp ? { ubicacion } : { ubicacion, telefono: href.slice(4) },
+    );
   });
 </script>

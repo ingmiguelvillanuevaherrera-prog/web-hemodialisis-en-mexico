@@ -1,24 +1,62 @@
 ---
 import Legal from '../layouts/Legal.astro';
 import { clinica } from '../data/clinica';
+
+const cookiesAnalytics = [
+  { nombre: '_ga', uso: 'Distingue a un visitante de otro de forma anónima.', duracion: '2 años' },
+  { nombre: '_ga_<ID>', uso: 'Guarda el estado de la visita en curso.', duracion: '2 años' },
+];
 ---
 
 <Legal
   titulo="Política de cookies"
   descripcion={`Qué cookies usa el sitio de ${clinica.nombre} y cómo controlarlas.`}
-  actualizado="23 de noviembre de 2026"
+  actualizado={clinica.politicaCookies.actualizada}
 >
   <h2>Qué son las cookies</h2>
   <p>
     Son pequeños archivos que algunos sitios guardan en su navegador para recordar información, por ejemplo sus
-    preferencias o sus visitas anteriores.
+    preferencias o si ya los visitó antes.
   </p>
 
-  <h2>Cookies de este sitio</h2>
+  <h2>Cookies de analítica (sólo con su permiso)</h2>
   <p>
-    Este sitio <strong>no usa cookies propias</strong>, ni de analítica ni de publicidad. Lo único que guarda en su
-    navegador es que usted ya cerró el aviso de cookies, para no mostrárselo de nuevo. Ese dato se queda en su equipo y no
-    se envía a ningún servidor.
+    Usamos <strong>Google Analytics 4</strong>, un servicio de Google, para saber cuántas personas visitan la página, qué
+    secciones ven y cuántas usan los botones de WhatsApp y de llamada. Con eso decidimos qué mejorar. La información es
+    anónima: no incluye su nombre, su teléfono ni datos de salud, y Google Analytics no guarda su dirección IP.
+  </p>
+  <p>
+    <strong>Estas cookies sólo se instalan si usted da clic en "Aceptar"</strong> en el aviso de cookies. Si elige
+    "Rechazar", no se carga Google Analytics y no se envía nada a Google.
+  </p>
+  <div class="mt-4 overflow-x-auto">
+    <table class="w-full text-left text-base">
+      <thead>
+        <tr class="bg-primario text-white">
+          <th class="px-4 py-2 font-bold">Cookie</th>
+          <th class="px-4 py-2 font-bold">Para qué sirve</th>
+          <th class="px-4 py-2 font-bold">Duración</th>
+        </tr>
+      </thead>
+      <tbody>
+        {
+          cookiesAnalytics.map((c) => (
+            <tr class="border-b border-borde">
+              <td class="px-4 py-2 font-mono text-sm whitespace-nowrap text-oscuro">{c.nombre}</td>
+              <td class="px-4 py-2">{c.uso}</td>
+              <td class="px-4 py-2 whitespace-nowrap">{c.duracion}</td>
+            </tr>
+          ))
+        }
+      </tbody>
+    </table>
+  </div>
+
+  <h2>El dato que guarda su elección</h2>
+  <p>
+    Para no preguntarle en cada visita, guardamos en su navegador, con el nombre <strong>hd_consentimiento</strong>, si
+    aceptó o rechazó, la fecha y la versión de esta política. Ese dato se queda en su equipo y no se envía a ningún
+    servidor. Si cambiamos esta política, le volveremos a preguntar.
   </p>
 
   <h2>Cookies de terceros</h2>
@@ -30,10 +68,15 @@ import { clinica } from '../data/clinica';
   </ul>
   <p>Cada una de estas empresas tiene su propia política de privacidad y de cookies.</p>
 
-  <h2>Cómo controlarlas</h2>
+  <h2>Cómo cambiar su decisión</h2>
   <p>
-    Puede bloquear o borrar las cookies, incluidas las de terceros, desde la configuración de su navegador. Si las
-    bloquea, el sitio seguirá funcionando, aunque los mapas podrían no mostrarse.
+    En cualquier momento puede usar el enlace <strong>"Preferencias de cookies"</strong>, al pie de cada página, para
+    aceptar o rechazar de nuevo. Si retira su permiso, dejamos de usar Google Analytics y borramos sus cookies de
+    analítica.
+  </p>
+  <p>
+    También puede bloquear o borrar las cookies desde la configuración de su navegador. El sitio seguirá funcionando,
+    aunque los mapas podrían no mostrarse.
   </p>
 
   <p>Para saber cómo tratamos sus datos personales, consulte nuestro <a href="/aviso-de-privacidad">aviso de privacidad</a>.</p>

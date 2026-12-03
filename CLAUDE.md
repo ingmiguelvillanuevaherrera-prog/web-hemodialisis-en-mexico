@@ -40,11 +40,17 @@ Landing de la unidad de hemodiálisis **"Hemodiálisis en México"**, dirigida p
 | Colores y fuentes | `src/styles/global.css` (bloque `@theme`) |
 | Orden de las secciones del inicio | `src/pages/index.astro` |
 | Aviso de privacidad y cookies | `src/pages/aviso-de-privacidad.astro`, `src/pages/cookies.astro` |
+| Banner de cookies y Google Analytics | `src/components/AvisoCookies.astro`; versión de la política en `clinica.ts` (`politicaCookies`) |
+| ID de Google Analytics | Variable `PUBLIC_GA_MEASUREMENT_ID`: `.env` en local (ver `.env.example`) y variables de Cloudflare Pages (Production y Preview) |
 | Logo (riñón) y favicon | `public/logo.png`, `public/favicon.png` |
 
 ## Decisiones ya tomadas (no cambiarlas sin preguntar)
-- **Contacto: WhatsApp y llamadas** (55 1954 8929 y 55 4842 5937; el 55 1242 4727 ya no funciona). No hay formularios ni
-  captura de datos.
+- **Contacto: WhatsApp y llamadas** (55 1954 8929 y 55 4842 5937; el 55 1242 4727 ya no funciona). No hay formularios.
+- **Datos:** sólo se recaban datos anónimos de navegación con Google Analytics 4, y **sólo si el visitante da "Aceptar"**
+  en el banner (`src/components/AvisoCookies.astro`). Si rechaza, Analytics no se carga. Los clics a WhatsApp y a
+  llamar se miden como eventos `clic_whatsapp` y `clic_llamada`. Si se agregan cookies o servicios nuevos, actualizar
+  la política de cookies, el aviso de privacidad y subir `politicaCookies.version` en `clinica.ts` (vuelve a pedir
+  permiso).
 - **Paleta tomada de soyplenna.com:** berenjena `#7b1648`, malva `#703553`, rosa `#c24f71` (solo el botón de precios),
   crema `#faf7f4`, salvia `#dfecea` y beige `#f4e8de`.
 - **Tipografías:** Lato para todo el sitio; **Courgette** solo para el eslogan "¡No espere a que sea una urgencia!".

@@ -21,6 +21,7 @@ npm run build    # genera la carpeta dist/ para publicar
 | Colores y fuente | `src/styles/global.css` (bloque `@theme`) |
 | Aviso de privacidad y cookies | `src/pages/aviso-de-privacidad.astro` y `src/pages/cookies.astro` |
 | Dominio | `astro.config.mjs` (`site`) y `public/robots.txt` |
+| Google Analytics | Variable `PUBLIC_GA_MEASUREMENT_ID`: `.env` en local (copia `.env.example`) y variables de Cloudflare. El banner de cookies está en `src/components/AvisoCookies.astro` |
 | Orden de las secciones | `src/pages/index.astro` |
 
 ## Pendiente de la clínica
