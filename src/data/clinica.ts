@@ -106,13 +106,31 @@ export const clinica = {
       {
         titulo: '¿Qué traer el primer día?',
         icono: 'ClipboardList',
-        intro: 'Con esto su primera sesión empieza a tiempo y sin contratiempos.',
+        intro: 'Con estos elementos, su primera sesión será más cómoda y podremos brindarle una mejor atención.',
+        /** Cada punto puede ser un texto o { titulo, texto }: el título va en negritas y el texto sigue en el mismo renglón. */
         puntos: [
-          'Identificación oficial y la indicación de su médico (general o especialista)',
-          'Estudios de laboratorio recientes y la lista de sus medicamentos',
-          'Ropa cómoda que deje libre el brazo de la fístula o el catéter',
-          'Algo para entretenerse. Nosotros tenemos cobija, pero si lo prefiere puede traer la suya',
-          '¿No tiene ningún documento? Sólo traiga al paciente: le damos consulta y después le realizamos su hemodiálisis',
+          { titulo: 'Identificación oficial e indicación médica.', texto: 'De su médico general o especialista.' },
+          {
+            titulo: 'Estudios de laboratorio recientes.',
+            texto: 'Así como una lista de los medicamentos que utiliza actualmente.',
+          },
+          {
+            titulo: 'Ropa cómoda.',
+            texto: 'De preferencia, que permita dejar libre el brazo de la fístula o la zona del catéter.',
+          },
+          {
+            titulo: 'Algo para entretenerse durante la sesión.',
+            texto: 'Puede traer un libro, audífonos u otro artículo de su preferencia.',
+          },
+          {
+            titulo: 'Una cobija para mayor comodidad.',
+            texto: 'Nosotros contamos con cobijas, pero si lo prefiere, puede traer la suya.',
+          },
+          {
+            titulo: '¿No cuenta con documentación médica?',
+            texto:
+              'No se preocupe. Puede acudir con el paciente para realizar una consulta de valoración y determinar los siguientes pasos para su atención.',
+          },
         ],
       },
     ],
