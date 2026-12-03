@@ -38,10 +38,14 @@ la barra de "vista previa" y el `noindex`.
 
 Sitio: https://hemodialisismexico.com.mx
 
-Netlify está conectado a este repo: **cada push a `main` se publica solo** (unos 2 minutos).
-Los pull requests generan una vista previa privada antes de llegar a producción.
+Cloudflare Pages está conectado a este repo: **cada push a `main` se publica solo** (unos 2 minutos).
+Cada rama o pull request genera una vista previa en `<rama>.web-hemodialisis-en-mexico.pages.dev` (pública para quien
+tenga el link).
 
+- Compilación en Cloudflare: preset Astro, `npm run build`, carpeta `dist`, variable `NODE_VERSION=24`.
 - Dominio: registrado en Akky a nombre de la Dra. Zaragoza.
-- DNS: Netlify DNS (`dns1` a `dns4.p06.nsone.net`). Los registros nuevos (por ejemplo, los del correo) se agregan
-  en Netlify, no en Akky.
-- HTTPS: certificado automático de Netlify.
+- DNS: Cloudflare (`monika.ns.cloudflare.com` y `roman.ns.cloudflare.com`, puestos en Akky). Los registros nuevos
+  (por ejemplo, los del correo) se agregan en Cloudflare, no en Akky.
+- `www` redirige al dominio sin `www` con una Redirect Rule de Cloudflare.
+- HTTPS: certificado automático de Cloudflare.
+- Google Search Console: propiedad de dominio verificada con un registro TXT en Cloudflare (no borrarlo).

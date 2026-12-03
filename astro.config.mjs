@@ -5,7 +5,7 @@ import sitemap from '@astrojs/sitemap';
 
 // https://astro.build/config
 export default defineConfig({
-  // Dominio de la clínica (registrado en Akky, DNS en Netlify)
+  // Dominio de la clínica (registrado en Akky, DNS y hosting en Cloudflare)
   site: 'https://hemodialisismexico.com.mx',
   integrations: [sitemap()],
   vite: {
