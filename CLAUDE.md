@@ -20,7 +20,8 @@ Landing de la unidad de hemodiálisis **"Hemodiálisis en México"**, dirigida p
   el link: no subir nada privado a una rama.
 - **Push a `main` solo cuando Miguel lo pida**, porque eso es publicar. Para revisar cambios antes, usar una rama y un PR.
 - Se dejó Netlify (diciembre de 2026) porque su plan gratis ponía la insignia "Powered by Netlify" y pausaba el sitio
-  si se acababan los créditos. Cloudflare Pages no tiene marca de agua ni límite de tráfico.
+  si se acababan los créditos. Cloudflare Pages no tiene marca de agua ni límite de tráfico. El demo viejo
+  `clinica-hemodialisis-demo.netlify.app` se borró el 03/12/2026 y ya no hay sitios en Netlify.
 - **Dominio:** `hemodialisismexico.com.mx`, registrado en Akky a nombre de la Dra. Zaragoza (pagado hasta el
   27/11/2029). `www` redirige al dominio sin `www` con una Redirect Rule de Cloudflare.
 - **DNS:** Cloudflare (`monika.ns.cloudflare.com` y `roman.ns.cloudflare.com`, puestos en Akky). Los registros nuevos
@@ -85,7 +86,6 @@ Landing de la unidad de hemodiálisis **"Hemodiálisis en México"**, dirigida p
 - Revisar en Search Console que el sitemap pase a "Correcto" y que la página de inicio quede indexada.
 - Correo con el dominio (Google Workspace, o el reenvío gratis de Cloudflare Email Routing); sus registros van en
   Cloudflare.
-- Borrar el demo viejo `clinica-hemodialisis-demo.netlify.app` (está en otra cuenta de Netlify de Miguel).
 - Revisión del aviso de privacidad por un abogado.
 - Documentación para entregar el proyecto y transferir el repo a la clínica (Cloudflare y Search Console ya están en la
   cuenta de la clínica).
