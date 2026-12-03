@@ -13,16 +13,22 @@ Landing de la unidad de hemodiálisis **"Hemodiálisis en México"**, dirigida p
 - `npm install` · `npm run dev` (http://localhost:4321) · `npm run build` (genera `dist/`).
 
 ## Publicación y dominio
-- **Netlify:** proyecto `web-hemodialisis-en-mexico` en el equipo `ingmiguelvillanuevaherrera-prog` (se entra con
-  GitHub). Está conectado a este repo: **cada push a `main` se publica solo**. Los PR generan una vista previa privada.
+- **Cloudflare Pages:** proyecto `web-hemodialisis-en-mexico` en la cuenta de Cloudflare de la clínica
+  (hemodialisisbyzaragoza@gmail.com). Está conectado a este repo: **cada push a `main` se publica solo**.
+  Compila con el preset Astro, `npm run build`, carpeta `dist` y la variable `NODE_VERSION=24`.
+- Cada rama o PR genera una vista previa en `<rama>.web-hemodialisis-en-mexico.pages.dev`. Es pública para quien tenga
+  el link: no subir nada privado a una rama.
 - **Push a `main` solo cuando Miguel lo pida**, porque eso es publicar. Para revisar cambios antes, usar una rama y un PR.
-- El plan Free de Netlify da 300 créditos al mes y cada publicación a producción gasta 15. Si se acaban, Netlify pausa
-  el sitio hasta el mes siguiente. Conviene juntar cambios en un solo push.
-- **Dominio:** `hemodialisismexico.com.mx`, registrado en Akky a nombre de la Dra. Zaragoza (registro del 27/11/2026).
-  `www` redirige al dominio sin `www`.
-- **DNS:** Netlify DNS (`dns1` a `dns4.p06.nsone.net`, puestos en Akky). Los registros nuevos (correo, verificaciones
-  de Google) se agregan en Netlify, no en Akky. No hace falta el "DNS Personalizado" de pago de Akky.
-- **HTTPS:** certificado automático de Netlify.
+- Se dejó Netlify (diciembre de 2026) porque su plan gratis ponía la insignia "Powered by Netlify" y pausaba el sitio
+  si se acababan los créditos. Cloudflare Pages no tiene marca de agua ni límite de tráfico.
+- **Dominio:** `hemodialisismexico.com.mx`, registrado en Akky a nombre de la Dra. Zaragoza (pagado hasta el
+  27/11/2029). `www` redirige al dominio sin `www` con una Redirect Rule de Cloudflare.
+- **DNS:** Cloudflare (`monika.ns.cloudflare.com` y `roman.ns.cloudflare.com`, puestos en Akky). Los registros nuevos
+  (correo, verificaciones de Google) se agregan en Cloudflare, no en Akky. No hace falta el "DNS Personalizado" de
+  pago de Akky.
+- **HTTPS:** certificado automático de Cloudflare.
+- **Google Search Console:** propiedad de dominio verificada con la cuenta de la clínica mediante un registro TXT
+  en Cloudflare (no borrarlo). El sitemap `sitemap-index.xml` ya está enviado.
 
 ## Dónde se cambia cada cosa
 | Qué | Archivo |
@@ -67,16 +73,19 @@ Landing de la unidad de hemodiálisis **"Hemodiálisis en México"**, dirigida p
 - Pide precisión: no inventar datos de la clínica. Lo que no se sepa se marca como pendiente.
 
 ## Git
-- Rama `main` = lo publicado (Netlify publica cada push).
+- Rama `main` = lo publicado (Cloudflare Pages publica cada push).
 - **Commits y PRs sin línea `Co-Authored-By` ni firma de Claude Code.**
 
 ## Pendiente
 - Fotos reales de la unidad (y luego `fotosIlustrativas: false`). Confirmar que el 55 1954 8929 tiene WhatsApp.
-- Perfil de Google Maps de la clínica: terminar de crearlo y verificarlo, poner la web y pasar sus links a `clinica.ts`.
+- Perfil de Google Maps de la clínica: lo registraron unos estafadores. Recuperarlo con "Solicitar acceso" o con el
+  soporte de Google, verificarlo con la cuenta de la doctora, poner la web y pasar sus links a `clinica.ts`.
 - Reseñas automáticas de Google: pedir acceso a la API de Perfil de Negocio (Google Cloud, OAuth con la cuenta dueña
-  del perfil) y programar `functions/api/resenas-google.js`.
-- Dar de alta el sitio en Google Search Console y enviar el sitemap.
-- Correo con el dominio (Google Workspace u otra opción más barata); sus registros van en Netlify DNS.
+  del perfil) y programar `functions/api/resenas-google.js` (Pages Function de Cloudflare).
+- Revisar en Search Console que el sitemap pase a "Correcto" y que la página de inicio quede indexada.
+- Correo con el dominio (Google Workspace, o el reenvío gratis de Cloudflare Email Routing); sus registros van en
+  Cloudflare.
 - Borrar el demo viejo `clinica-hemodialisis-demo.netlify.app` (está en otra cuenta de Netlify de Miguel).
 - Revisión del aviso de privacidad por un abogado.
-- Documentación para entregar el proyecto y transferir el repo y el proyecto de Netlify a la clínica.
+- Documentación para entregar el proyecto y transferir el repo a la clínica (Cloudflare y Search Console ya están en la
+  cuenta de la clínica).
