@@ -41,7 +41,13 @@ const { informacion } = clinica;
                   <span class="grid size-6 shrink-0 place-items-center rounded-full bg-primario text-xs font-black text-white">
                     {i + 1}
                   </span>
-                  <span class="leading-snug">{punto}</span>
+                  {typeof punto === 'string' ? (
+                    <span class="leading-snug">{punto}</span>
+                  ) : (
+                    <span class="leading-snug">
+                      <strong class="font-bold text-oscuro">{punto.titulo}</strong> {punto.texto}
+                    </span>
+                  )}
                 </li>
               ))}
             </ol>
