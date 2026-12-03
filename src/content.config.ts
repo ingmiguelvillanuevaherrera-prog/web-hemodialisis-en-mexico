@@ -53,17 +53,6 @@ const sedes = defineCollection({
         icono: z.string(),
       }),
     ),
-    resenas: z.object({
-      calificacion: z.number(),
-      items: z.array(
-        z.object({
-          nombre: z.string(),
-          fecha: z.string(),
-          texto: z.string(),
-          estrellas: z.number().int().min(1).max(5),
-        }),
-      ),
-    }),
     faqs: z.array(z.object({ pregunta: z.string(), respuesta: z.string() })),
   }),
 });
