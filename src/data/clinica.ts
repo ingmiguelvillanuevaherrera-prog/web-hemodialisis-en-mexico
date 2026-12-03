@@ -38,7 +38,7 @@ export const clinica = {
   doctoralia: {
     url: 'https://www.doctoralia.com.mx/perfil/rosa-maria-zaragoza-rodriguez',
     calificacion: 5,
-    opiniones: 277,
+    opiniones: 279,
     masMencionado: ['Explicaciones detalladas', 'Dedicación durante la visita', 'Puntualidad'],
     /**
      * Widget oficial de Doctoralia: muestra la calificación y la opinión más reciente (reales, se actualizan solas).
