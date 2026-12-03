@@ -5,7 +5,7 @@ Contexto para trabajar en este proyecto con Claude desde cualquier computadora. 
 ## Qué es
 Landing de la unidad de hemodiálisis **"Hemodiálisis en México"**, dirigida por la nefróloga
 **Dra. Rosa María Zaragoza Rodríguez**. Es un cliente real en Coyoacán, CDMX.
-- Sitio publicado: https://hemodialisismexico.com.mx (sigue con `ejemplo: true`, ver abajo).
+- Sitio publicado: https://hemodialisismexico.com.mx (con `ejemplo: false`: Google ya puede indexarla).
 - Repo: `ingmiguelvillanuevaherrera-prog/web-hemodialisis-en-mexico`.
 
 ## Stack y comandos
@@ -28,14 +28,16 @@ Landing de la unidad de hemodiálisis **"Hemodiálisis en México"**, dirigida p
 | Qué | Archivo |
 |---|---|
 | Nombre, teléfonos, WhatsApp, eslogan, datos de la doctora, misión, visión, valores, COFEPRIS, Doctoralia, navegación | `src/data/clinica.ts` |
-| Ubicaciones (Coyoacán y Tláhuac), horarios, fotos, precio, servicios, equipo, reseñas de Google, preguntas frecuentes | `src/content/sedes/coyoacan.md` (su esquema está en `src/content.config.ts`) |
+| Ubicaciones (Coyoacán y Tláhuac), horarios, fotos, precio, servicios, equipo, preguntas frecuentes | `src/content/sedes/coyoacan.md` (su esquema está en `src/content.config.ts`) |
+| Links al perfil de Google Maps (ver y escribir reseñas) | `src/data/clinica.ts` (`googlePerfil`, `googleEscribirResena`) |
 | Colores y fuentes | `src/styles/global.css` (bloque `@theme`) |
 | Orden de las secciones del inicio | `src/pages/index.astro` |
 | Aviso de privacidad y cookies | `src/pages/aviso-de-privacidad.astro`, `src/pages/cookies.astro` |
 | Logo (riñón) y favicon | `public/logo.png`, `public/favicon.png` |
 
 ## Decisiones ya tomadas (no cambiarlas sin preguntar)
-- **Contacto: WhatsApp y llamadas** (55 1954 8929 y 55 1242 4727). No hay formularios ni captura de datos.
+- **Contacto: WhatsApp y llamadas** (55 1954 8929 y 55 4842 5937; el 55 1242 4727 ya no funciona). No hay formularios ni
+  captura de datos.
 - **Paleta tomada de soyplenna.com:** berenjena `#7b1648`, malva `#703553`, rosa `#c24f71` (solo el botón de precios),
   crema `#faf7f4`, salvia `#dfecea` y beige `#f4e8de`.
 - **Tipografías:** Lato para todo el sitio; **Courgette** solo para el eslogan "¡No espere a que sea una urgencia!".
@@ -46,12 +48,16 @@ Landing de la unidad de hemodiálisis **"Hemodiálisis en México"**, dirigida p
 - **Header:** "Hemodiálisis / by Dra. Zaragoza" con el logo del riñón en su color.
 - **Logo:** sobre fondos oscuros va en beige y **sin recuadro blanco** (se pinta con una máscara CSS).
 - **Sello CSG:** solo en el footer. En Nosotros la certificación es solo texto.
-- **Reseñas:** widget oficial de Doctoralia (calificación y opiniones reales). Las de Google siguen siendo de ejemplo.
+- **Reseñas:** sólo reales, nunca inventadas. Widget oficial de Doctoralia y botones al perfil de Google Maps (se
+  muestran cuando sus links están en `clinica.ts`). La lista automática de reseñas de Google, las más nuevas primero,
+  saldrá de la API de Perfil de Negocio de Google con una Pages Function de Cloudflare, cuando Google apruebe el acceso.
 - **Ortografía:** "Sólo" va **con acento** (así lo pide Miguel). Los textos largos van justificados.
 - **Fotos:** las de la unidad son de stock (Unsplash) hasta tener las reales. Evitar fotos que "se vean gringas":
   mejor sin caras o con contexto mexicano. La foto de la doctora es la de su perfil de Doctoralia.
-- `ejemplo: true` en `clinica.ts` muestra la barra de "vista previa" y pone `noindex`. Se cambia a `false` cuando
-  estén las fotos y las reseñas reales.
+- `ejemplo` en `clinica.ts`: en `true` muestra la barra de "vista previa" y pone `noindex`. Desde diciembre de 2026
+  está en `false` (Miguel decidió publicar en Google sin esperar las fotos reales).
+- `fotosIlustrativas: true` en `clinica.ts` pone "Imágenes ilustrativas." bajo la galería. Se cambia a `false` cuando
+  estén las fotos reales.
 
 ## Cómo trabaja Miguel
 - Revisa todo en su celular. Hay que verificar cada cambio en escritorio (1440 px) y en celular (375 px) antes de
@@ -65,8 +71,11 @@ Landing de la unidad de hemodiálisis **"Hemodiálisis en México"**, dirigida p
 - **Commits y PRs sin línea `Co-Authored-By` ni firma de Claude Code.**
 
 ## Pendiente
-- Fotos reales de la unidad, reseñas reales de Google y confirmar que el 55 1954 8929 tiene WhatsApp.
-- Cuando estén las fotos y las reseñas: `ejemplo: false` y dar de alta el sitio en Google Search Console.
+- Fotos reales de la unidad (y luego `fotosIlustrativas: false`). Confirmar que el 55 1954 8929 tiene WhatsApp.
+- Perfil de Google Maps de la clínica: terminar de crearlo y verificarlo, poner la web y pasar sus links a `clinica.ts`.
+- Reseñas automáticas de Google: pedir acceso a la API de Perfil de Negocio (Google Cloud, OAuth con la cuenta dueña
+  del perfil) y programar `functions/api/resenas-google.js`.
+- Dar de alta el sitio en Google Search Console y enviar el sitemap.
 - Correo con el dominio (Google Workspace u otra opción más barata); sus registros van en Netlify DNS.
 - Borrar el demo viejo `clinica-hemodialisis-demo.netlify.app` (está en otra cuenta de Netlify de Miguel).
 - Revisión del aviso de privacidad por un abogado.

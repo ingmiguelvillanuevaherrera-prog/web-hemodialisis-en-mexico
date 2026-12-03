@@ -15,8 +15,8 @@ npm run build    # genera la carpeta dist/ para publicar
 
 | Qué | Archivo |
 |---|---|
-| Nombre, teléfonos, WhatsApp, doctora, misión, visión, valores, COFEPRIS, Doctoralia | `src/data/clinica.ts` |
-| Ubicaciones y horarios, fotos, precio, servicios, equipo, reseñas de Google, preguntas | `src/content/sedes/coyoacan.md` |
+| Nombre, teléfonos, WhatsApp, doctora, misión, visión, valores, COFEPRIS, Doctoralia, links de Google Maps | `src/data/clinica.ts` |
+| Ubicaciones y horarios, fotos, precio, servicios, equipo, preguntas | `src/content/sedes/coyoacan.md` |
 | Logo | `public/logo.png` (ícono del riñón, limpiado de una foto) y `public/favicon.png`. Si llega el archivo original, reemplázalos |
 | Colores y fuente | `src/styles/global.css` (bloque `@theme`) |
 | Aviso de privacidad y cookies | `src/pages/aviso-de-privacidad.astro` y `src/pages/cookies.astro` |
@@ -25,11 +25,12 @@ npm run build    # genera la carpeta dist/ para publicar
 
 ## Pendiente de la clínica
 
-Mientras `ejemplo: true` en `src/data/clinica.ts`, la web muestra una barra de "vista previa" y Google no la indexa.
+`ejemplo` en `src/data/clinica.ts` está en `false`: la web ya se puede indexar en Google. Si se pone en `true`, vuelve
+la barra de "vista previa" y el `noindex`.
 
 - Logo en archivo original (el actual se sacó de una foto)
-- Fotos reales de la unidad (hoy son de Unsplash)
-- Reseñas reales de Google Maps y link al perfil
+- Fotos reales de la unidad (hoy son de Unsplash y dicen "Imágenes ilustrativas"; al cambiarlas, `fotosIlustrativas: false`)
+- Perfil de Google Maps verificado y sus links en `clinica.ts`; después, reseñas automáticas con la API de Perfil de Negocio
 - Confirmar que el 55 1954 8929 tiene WhatsApp
 - Revisión del aviso de privacidad por un abogado
 
