@@ -2,8 +2,10 @@
 // Fuentes: carteles de la unidad (misión, visión, valores) y el perfil de Doctoralia de la Dra. Zaragoza.
 
 export const clinica = {
-  /** Muestra la barra de "vista previa". Ponlo en false cuando estén las fotos y las reseñas de Google reales. */
-  ejemplo: true,
+  /** En true muestra la barra de "vista previa" y le pide a Google que no indexe la web. */
+  ejemplo: false,
+  /** Muestra "Imágenes ilustrativas." bajo la galería. Ponlo en false cuando estén las fotos reales de la unidad. */
+  fotosIlustrativas: true,
 
   nombre: 'Hemodiálisis en México',
   /** Nombre que acompaña al ícono del riñón (public/logo.png) en el logo */
@@ -14,7 +16,7 @@ export const clinica = {
   /** Teléfonos con botón de llamada. El primero es el principal (header). */
   telefonos: [
     { numero: '55 1954 8929', link: '+525519548929' },
-    { numero: '55 1242 4727', link: '+525512424727' },
+    { numero: '55 4842 5937', link: '+525548425937' },
   ],
   /** 52 + 10 dígitos, sin espacios ni signos. TODO: confirmar que este número tiene WhatsApp. */
   whatsapp: '525519548929',
@@ -30,8 +32,9 @@ export const clinica = {
   cofepris: '103300201A2568F',
   iso: 'ISO 9001:2015',
 
-  /** Link "ver todas las reseñas" del perfil de Google de la clínica (pendiente) */
+  /** Links del perfil de Google Maps de la clínica (pendientes). Si están vacíos, no se muestran los botones de Google. */
   googlePerfil: '',
+  googleEscribirResena: '',
   doctoralia: {
     url: 'https://www.doctoralia.com.mx/perfil/rosa-maria-zaragoza-rodriguez',
     calificacion: 5,
@@ -56,7 +59,7 @@ export const clinica = {
     resumen:
       'Tiene 30 años de experiencia. Es jubilada del Hospital de PEMEX Picacho y lleva 15 años en consulta privada.',
     formacion: [
-      'Médica cirujana por la UNAM (1978)',
+      'Médico cirujano por la UNAM (1978)',
       'Especialidad en Medicina Interna en el Hospital Juárez de México, avalada por la UNAM (1989)',
       'Nefrología en el Instituto Nacional de Cardiología y en el Hospital 20 de Noviembre, avalada por la UNAM (1990)',
       'Certificada por el Consejo Mexicano de Nefrología desde 1990 (vigencia actual 2023–2028)',
@@ -92,7 +95,7 @@ export const clinica = {
       {
         titulo: '¿Cómo es una sesión?',
         icono: 'Activity',
-        intro: 'Dura alrededor de cuatro horas y normalmente se hace tres veces por semana.',
+        intro: 'Dura 3 horas. Lo ideal son 4 sesiones por semana, pero nos adaptamos a sus necesidades.',
         puntos: [
           'Llega, le pesamos y tomamos su presión y signos vitales',
           'Le conectamos a la máquina por su fístula o catéter',
@@ -105,10 +108,11 @@ export const clinica = {
         icono: 'ClipboardList',
         intro: 'Con esto su primera sesión empieza a tiempo y sin contratiempos.',
         puntos: [
-          'Identificación oficial y la indicación de su nefrólogo',
+          'Identificación oficial y la indicación de su médico (general o especialista)',
           'Estudios de laboratorio recientes y la lista de sus medicamentos',
           'Ropa cómoda que deje libre el brazo de la fístula o el catéter',
-          'Un suéter o cobija y algo para entretenerse',
+          'Algo para entretenerse. Nosotros tenemos cobija, pero si lo prefiere puede traer la suya',
+          '¿No tiene ningún documento? Sólo traiga al paciente: le damos consulta y después le realizamos su hemodiálisis',
         ],
       },
     ],
