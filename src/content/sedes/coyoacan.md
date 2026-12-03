@@ -1,6 +1,6 @@
 ---
 # Sede Coyoacán. Datos tomados del perfil de Doctoralia de la Dra. Zaragoza y de lo que pidió la clínica.
-# Las fotos y las reseñas de Google siguen siendo de EJEMPLO.
+# Las fotos siguen siendo de stock (ilustrativas) hasta tener las reales.
 zona: Sur de la CDMX
 alcaldia: Coyoacán
 intro: Tratamiento con supervisión médica durante toda tu sesión, en un espacio cómodo, limpio y seguro.
@@ -122,32 +122,21 @@ equipo:
     icono: Activity
     descripcion: Supervisa cada turno para atender cualquier cambio en tu presión o en cómo te sientes.
 
-# Reseñas de Google: siguen de EJEMPLO hasta que la clínica pase las reales.
-resenas:
-  calificacion: 4.9
-  items:
-    - nombre: Reseña de ejemplo
-      fecha: Hace 1 mes
-      estrellas: 5
-      texto: Aquí va una reseña real de Google. Por ejemplo, un paciente que cuenta cómo lo trató el equipo de enfermería.
-    - nombre: Reseña de ejemplo
-      fecha: Hace 2 meses
-      estrellas: 5
-      texto: Aquí va otra reseña real. Conviene elegir las que hablan del trato, la limpieza y la puntualidad.
-    - nombre: Reseña de ejemplo
-      fecha: Hace 3 meses
-      estrellas: 5
-      texto: Aquí va una tercera reseña real, de preferencia de un familiar que acompaña a su paciente.
-
 faqs:
   - pregunta: ¿Qué es la hemodiálisis?
     respuesta: Es un tratamiento que limpia la sangre de desechos y del exceso de líquido con ayuda de una máquina y un filtro especial, cuando los riñones ya no pueden hacerlo por sí solos.
   - pregunta: ¿Cuánto dura una sesión y cada cuándo se hace?
-    respuesta: Por lo general una sesión dura alrededor de cuatro horas y se realiza tres veces por semana. Tu nefrólogo define la frecuencia y la duración que necesitas.
+    respuesta: Cada sesión dura 3 horas. Lo ideal es hacerla 4 veces por semana, pero nos adaptamos a tus necesidades.
+  - pregunta: ¿Quién me puede enviar?
+    respuesta: Puede enviarte tu médico general o un especialista.
   - pregunta: ¿Qué necesito para empezar mi tratamiento aquí?
-    respuesta: La indicación de tu nefrólogo, tus estudios de laboratorio recientes y un acceso vascular (fístula o catéter). Escríbenos por WhatsApp y te decimos exactamente qué traer.
+    respuesta: La indicación de tu médico, tus estudios de laboratorio recientes y un acceso vascular (fístula o catéter). Escríbenos por WhatsApp y te decimos exactamente qué traer.
+  - pregunta: ¿Y si no tengo catéter?
+    respuesta: Si no tienes catéter, aquí te lo colocamos.
   - pregunta: ¿Puedo venir acompañado?
     respuesta: A la consulta, sí. A la sala de hemodiálisis no pueden pasar acompañantes.
   - pregunta: ¿Aceptan seguros de gastos médicos?
-    respuesta: Trabajamos con algunas aseguradoras, como General de Seguros, y la cobertura varía según el servicio. Escríbenos con el nombre de la tuya y te confirmamos.
+    respuesta: Aceptamos todos los seguros y nos adaptamos a su tabulador.
+  - pregunta: ¿Cobran por los presupuestos?
+    respuesta: No, no cobramos por presupuestos.
 ---
