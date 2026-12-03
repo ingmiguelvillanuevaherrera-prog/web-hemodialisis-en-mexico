@@ -2,19 +2,14 @@
 // Reseñas de dos fuentes:
 // - Doctoralia: calificación y número de opiniones reales del perfil de la doctora, con link para leerlas todas.
 //   Si se pega el código del widget de opiniones de Doctoralia en clinica.ts, se muestran aquí mismo.
-// - Google: se copian a mano las 3 a 6 mejores del perfil de Google Maps (hoy son de ejemplo).
+// - Google: botones al perfil de Google Maps (ver y escribir reseñas). Sólo aparecen cuando los links están en
+//   clinica.ts. Más adelante, la lista automática de reseñas saldrá de la API de Perfil de Negocio de Google.
 import { siGoogle } from 'simple-icons';
 import { clinica } from '../data/clinica';
-import type { Sede } from '../lib/sede';
 import Icono from './Icono.astro';
 import TituloSeccion from './TituloSeccion.astro';
 
-interface Props {
-  resenas: Sede['resenas'];
-}
-
-const { resenas } = Astro.props;
-const { doctoralia, googlePerfil } = clinica;
+const { doctoralia, googlePerfil, googleEscribirResena } = clinica;
 ---
 
 <section id="resenas" class="bg-salvia py-16 md:py-24">
@@ -55,56 +50,42 @@ const { doctoralia, googlePerfil } = clinica;
       {doctoralia.widget && <div class="mt-8 flex justify-center" set:html={doctoralia.widget} />}
     </div>
 
-    <!-- Google -->
-    <div
-      class="mx-auto mt-12 flex w-fit flex-wrap items-center justify-center gap-x-4 gap-y-2 rounded-full bg-white px-6 py-3 ring-1 ring-borde"
-    >
-      <svg class="size-6" viewBox="0 0 24 24" fill={`#${siGoogle.hex}`} aria-hidden="true">
-        <path d={siGoogle.path}></path>
-      </svg>
-      <span class="text-2xl font-black text-oscuro">{resenas.calificacion.toFixed(1)}</span>
-      <span class="flex" aria-label={`${resenas.calificacion} de 5 estrellas en Google`}>
-        {Array.from({ length: 5 }).map(() => <Icono nombre="Star" class="size-5 fill-amber-400 text-amber-400" />)}
-      </span>
-      {
-        googlePerfil && (
-          <a href={googlePerfil} target="_blank" rel="noopener" class="text-sm font-bold text-primario underline">
-            Ver todas en Google
-          </a>
-        )
-      }
-    </div>
-
+    <!-- Google: botones al perfil de Google Maps -->
     {
-      clinica.ejemplo && (
-        <p class="mt-4 text-center text-sm font-bold text-primario">
-          Reseñas de Google de ejemplo: se reemplazan por las reales del perfil de Google Maps.
-        </p>
+      (googlePerfil || googleEscribirResena) && (
+        <div class="mt-12 flex flex-col items-center gap-5 rounded-foto bg-white p-7 text-center ring-1 ring-borde md:flex-row md:justify-between md:p-9 md:text-left">
+          <p class="flex items-center gap-3 text-lg font-bold text-oscuro">
+            <svg class="size-7 shrink-0" viewBox="0 0 24 24" fill={`#${siGoogle.hex}`} aria-hidden="true">
+              <path d={siGoogle.path} />
+            </svg>
+            También puede leer y dejar su opinión en Google
+          </p>
+          <div class="flex flex-wrap justify-center gap-3">
+            {googlePerfil && (
+              <a
+                href={googlePerfil}
+                target="_blank"
+                rel="noopener"
+                class="inline-flex items-center gap-2 rounded-full bg-primario px-6 py-3 font-bold text-white transition hover:bg-oscuro"
+              >
+                Ver reseñas en Google
+                <Icono nombre="ExternalLink" class="size-5" />
+              </a>
+            )}
+            {googleEscribirResena && (
+              <a
+                href={googleEscribirResena}
+                target="_blank"
+                rel="noopener"
+                class="inline-flex items-center gap-2 rounded-full bg-primario-claro px-6 py-3 font-bold text-primario transition hover:bg-salvia"
+              >
+                Escribir una reseña
+                <Icono nombre="Star" class="size-5" />
+              </a>
+            )}
+          </div>
+        </div>
       )
     }
-
-    <div class="mt-8 grid gap-6 md:grid-cols-3">
-      {
-        resenas.items.map((r) => (
-          <figure class="flex flex-col rounded-foto bg-white p-7 ring-1 ring-borde">
-            <span class="flex" aria-label={`${r.estrellas} de 5 estrellas`}>
-              {Array.from({ length: r.estrellas }).map(() => (
-                <Icono nombre="Star" class="size-5 fill-amber-400 text-amber-400" />
-              ))}
-            </span>
-            <blockquote class="mt-4 flex-1 leading-relaxed">“{r.texto}”</blockquote>
-            <figcaption class="mt-6 flex items-center gap-3">
-              <span class="grid size-10 place-items-center rounded-full bg-primario-claro font-black text-primario">
-                {r.nombre.charAt(0)}
-              </span>
-              <span>
-                <span class="block font-bold text-oscuro">{r.nombre}</span>
-                <span class="block text-sm">{r.fecha}</span>
-              </span>
-            </figcaption>
-          </figure>
-        ))
-      }
-    </div>
   </div>
 </section>
