@@ -21,6 +21,7 @@ const { fotos, comodidades = [] } = Astro.props;
       data-carril
     >
       {
+        /* Ancho de cada foto: 85 % en celular, 2 por fila en tableta y 3 en escritorio (sin contar el espacio entre ellas) */
         fotos.map((f) => (
           <li class="shrink-0 basis-[85%] snap-start sm:basis-[calc((100%-1rem)/2)] lg:basis-[calc((100%-2rem)/3)]">
             <img
@@ -71,6 +72,7 @@ const { fotos, comodidades = [] } = Astro.props;
 </section>
 
 <script>
+  // Cada flecha recorre casi un ancho completo del carril; el scroll-snap de CSS deja la foto bien alineada.
   document.querySelectorAll<HTMLElement>('[data-galeria]').forEach((galeria) => {
     const carril = galeria.querySelector<HTMLElement>('[data-carril]');
     if (!carril) return;

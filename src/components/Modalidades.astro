@@ -13,11 +13,13 @@ interface Props {
 }
 
 const { modalidades, servicios } = Astro.props;
+// Precio en pesos mexicanos sin centavos, por ejemplo "$2,000"
 const precio = new Intl.NumberFormat('es-MX', {
   style: 'currency',
   currency: 'MXN',
   maximumFractionDigits: 0,
 }).format(modalidades.precioDesde);
+// Suma los servicios de todos los grupos para mostrar el total en el desplegable
 const totalServicios = servicios.reduce((total, g) => total + g.items.length, 0);
 ---
 
@@ -72,7 +74,7 @@ const totalServicios = servicios.reduce((total, g) => total + g.items.length, 0)
     </div>
   </div>
 
-  <!-- Otros servicios (de Doctoralia, sin precios) -->
+  <!-- Otros servicios (de Doctoralia, sin precios). <details> abre y cierra sin JavaScript -->
   <details class="group mt-8 rounded-foto bg-white shadow-sm ring-1 ring-borde">
     <summary
       class="flex cursor-pointer list-none items-center justify-between gap-4 px-6 py-6 md:px-10 md:py-8 [&::-webkit-details-marker]:hidden"
