@@ -1,4 +1,5 @@
 ---
+// Plantilla de todas las páginas: metadatos para Google y redes sociales, estilos globales y aviso de cookies.
 import '../styles/global.css';
 import { clinica } from '../data/clinica';
 import AvisoCookies from '../components/AvisoCookies.astro';
@@ -12,6 +13,7 @@ interface Props {
 }
 
 const { titulo, descripcion, imagen, jsonLd = [] } = Astro.props;
+// Dirección oficial de la página, para que Google no la cuente doble (con y sin "www", con parámetros, etc.)
 const canonica = new URL(Astro.url.pathname, Astro.site);
 ---
 
@@ -30,6 +32,7 @@ const canonica = new URL(Astro.url.pathname, Astro.site);
     <!-- Mientras el contenido sea de ejemplo, que Google no la indexe -->
     {clinica.ejemplo && <meta name="robots" content="noindex, nofollow" />}
 
+    <!-- Título, texto e imagen de la vista previa al compartir el link por WhatsApp o redes (Open Graph) -->
     <meta property="og:type" content="website" />
     <meta property="og:locale" content="es_MX" />
     <meta property="og:site_name" content={clinica.nombre} />

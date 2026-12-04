@@ -11,6 +11,7 @@ const { nombre, class: clase = 'size-6' } = Astro.props;
 const svg = (lucide as unknown as Record<string, string>)[nombre];
 if (typeof svg !== 'string') throw new Error(`No existe el icono "${nombre}" en lucide-static`);
 
+// Quita el comentario, la clase y el tamaño fijo del SVG original; le pone la clase recibida y lo marca como decorativo
 const limpio = svg
   .replace(/<!--[\s\S]*?-->/, '')
   .replace(/\sclass="lucide[^"]*"/, '')
