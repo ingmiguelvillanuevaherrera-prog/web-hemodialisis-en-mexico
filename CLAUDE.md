@@ -53,6 +53,8 @@ Landing de la unidad de hemodiálisis **"Hemodiálisis en México"**, dirigida p
 | Logo (riñón) y favicon | `public/logo.png`, `public/favicon.png` |
 | API del registro de consentimientos | `src/pages/api/consentimientos/`, lógica en `src/lib/consentimientos.ts` |
 | Conexión a la base y tablas | `src/lib/db.ts`, `wrangler.jsonc` (Hyperdrive), `db/migraciones/` |
+| Panel de estadísticas `/admin` | `src/pages/admin.astro`; API en `src/pages/api/admin/`; Google Analytics en `src/lib/ga4.ts` |
+| Protección del panel (Cloudflare Access) | `src/middleware.ts` y `src/lib/acceso.ts` |
 | Cabeceras de seguridad (HSTS, CSP con la lista de sitios permitidos) | `public/_headers` |
 
 ## Decisiones ya tomadas (no cambiarlas sin preguntar)
@@ -99,6 +101,11 @@ Landing de la unidad de hemodiálisis **"Hemodiálisis en México"**, dirigida p
   Cloudflare Pages a Workers (salida `dist/client` + `dist/server`), crear la base en TiDB Cloud y correr
   `npm run db:migrar` contra ella con `DATABASE_URL`, crear Hyperdrive y poner su id en `wrangler.jsonc`, y agregar la
   regla de límite de peticiones a `/api/*`. Miguel no tiene esos accesos; los maneja otra persona a distancia.
+- **Panel (Etapa 3, rama `panel-estadisticas`), lo que necesita acceso a las cuentas:** en Google Cloud, activar la
+  "Google Analytics Data API", crear una cuenta de servicio con llave JSON y darle rol de Lector en la propiedad de
+  Analytics; poner `GA4_PROPERTY_ID`, `GA4_CLIENT_EMAIL` y el secreto `GA4_PRIVATE_KEY` en Cloudflare. En Cloudflare
+  Zero Trust, crear una aplicación de Access para `/admin` y `/api/admin/*` con los correos autorizados, y poner
+  `CF_ACCESS_TEAM_DOMAIN` y `CF_ACCESS_AUD`.
 - Fotos reales de la unidad (y luego `fotosIlustrativas: false`). Confirmar que el 55 1954 8929 tiene WhatsApp.
 - Perfil de Google Maps de la clínica: lo registraron unos estafadores. Recuperarlo con "Solicitar acceso" o con el
   soporte de Google, verificarlo con la cuenta de la doctora, poner la web y pasar sus links a `clinica.ts`.
