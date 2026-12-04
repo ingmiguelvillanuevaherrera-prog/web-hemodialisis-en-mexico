@@ -9,7 +9,12 @@ Landing de la unidad de hemodiálisis **"Hemodiálisis en México"**, dirigida p
 - Repo: `ingmiguelvillanuevaherrera-prog/web-hemodialisis-en-mexico`.
 
 ## Stack y comandos
-- Astro 7 + Tailwind 4, sitio estático. Node ≥ 22.
+- Astro 7 + Tailwind 4. Las páginas son estáticas; la API (`src/pages/api/`) corre en Cloudflare Workers con el
+  adaptador `@astrojs/cloudflare` y guarda en MySQL (local) / TiDB Cloud (producción, por Hyperdrive). Node ≥ 22.
+- `npm run db:migrar` aplica `db/migraciones/*.sql`. En la laptop de Miguel, el MySQL local está en
+  `C:/Users/migue/mysql-local` (fuera del repo) y se enciende sólo para probar; ver README.
+- **El adaptador de Cloudflare ya no soporta Pages, sólo Workers.** Por eso la rama del backend no se puede unir a
+  `main` hasta mover el proyecto de Cloudflare Pages a Workers (lo hace quien tenga acceso a la cuenta).
 - `npm install` · `npm run dev` (http://localhost:4321) · `npm run build` (genera `dist/`).
 
 ## Publicación y dominio
@@ -46,6 +51,8 @@ Landing de la unidad de hemodiálisis **"Hemodiálisis en México"**, dirigida p
 | Banner de cookies y Google Analytics | `src/components/AvisoCookies.astro`; versión de la política en `clinica.ts` (`politicaCookies`) |
 | ID de Google Analytics | Variable `PUBLIC_GA_MEASUREMENT_ID`: `.env` en local (ver `.env.example`) y variables de Cloudflare Pages (Production y Preview) |
 | Logo (riñón) y favicon | `public/logo.png`, `public/favicon.png` |
+| API del registro de consentimientos | `src/pages/api/consentimientos/`, lógica en `src/lib/consentimientos.ts` |
+| Conexión a la base y tablas | `src/lib/db.ts`, `wrangler.jsonc` (Hyperdrive), `db/migraciones/` |
 | Cabeceras de seguridad (HSTS, CSP con la lista de sitios permitidos) | `public/_headers` |
 
 ## Decisiones ya tomadas (no cambiarlas sin preguntar)
@@ -88,6 +95,10 @@ Landing de la unidad de hemodiálisis **"Hemodiálisis en México"**, dirigida p
 - **Commits y PRs sin línea `Co-Authored-By` ni firma de Claude Code.**
 
 ## Pendiente
+- **Backend (Etapa 2, rama `backend-consentimientos`), lo que necesita acceso a las cuentas:** pasar el proyecto de
+  Cloudflare Pages a Workers (salida `dist/client` + `dist/server`), crear la base en TiDB Cloud y correr
+  `npm run db:migrar` contra ella con `DATABASE_URL`, crear Hyperdrive y poner su id en `wrangler.jsonc`, y agregar la
+  regla de límite de peticiones a `/api/*`. Miguel no tiene esos accesos; los maneja otra persona a distancia.
 - Fotos reales de la unidad (y luego `fotosIlustrativas: false`). Confirmar que el 55 1954 8929 tiene WhatsApp.
 - Perfil de Google Maps de la clínica: lo registraron unos estafadores. Recuperarlo con "Solicitar acceso" o con el
   soporte de Google, verificarlo con la cuenta de la doctora, poner la web y pasar sus links a `clinica.ts`.

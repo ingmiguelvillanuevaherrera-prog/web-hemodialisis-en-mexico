@@ -2,6 +2,8 @@
 import Legal from '../layouts/Legal.astro';
 import { clinica } from '../data/clinica';
 
+const gaId = import.meta.env.PUBLIC_GA_MEASUREMENT_ID;
+
 const cookiesAnalytics = [
   { nombre: '_ga', uso: 'Distingue a un visitante de otro de forma anónima.', duracion: '2 años' },
   { nombre: '_ga_<ID>', uso: 'Guarda el estado de la visita en curso.', duracion: '2 años' },
@@ -52,12 +54,45 @@ const cookiesAnalytics = [
     </table>
   </div>
 
-  <h2>El dato que guarda su elección</h2>
+  <h2>El registro de su elección</h2>
   <p>
     Para no preguntarle en cada visita, guardamos en su navegador, con el nombre <strong>hd_consentimiento</strong>, si
-    aceptó o rechazó, la fecha y la versión de esta política. Ese dato se queda en su equipo y no se envía a ningún
-    servidor. Si cambiamos esta política, le volveremos a preguntar.
+    aceptó o rechazó, la fecha, la versión de esta política y un identificador aleatorio que genera su propio navegador.
+    Si cambiamos esta política, le volveremos a preguntar.
   </p>
+  <p>
+    Además, guardamos una copia de su decisión en nuestro servidor, como constancia de que le pedimos permiso. Esa copia
+    sólo tiene el identificador aleatorio, si aceptó o rechazó, la versión de la política y las fechas: no tiene su
+    nombre, su teléfono, su dirección IP ni ningún dato que lo identifique. La conservamos hasta{' '}
+    {clinica.politicaCookies.mesesDeConservacion / 12} años después de su último cambio y después se borra sola.
+  </p>
+  {
+    gaId && (
+      <div id="mi-registro" class="mt-4 rounded-foto bg-salvia p-4">
+        <p class="mt-0 text-left!">
+          Desde este navegador puede consultar o borrar su registro. Si lo borra, también se borra su decisión y le
+          volveremos a preguntar.
+        </p>
+        <div class="mt-3 flex flex-wrap gap-3">
+          <button
+            type="button"
+            data-ver-registro
+            class="cursor-pointer rounded-full bg-primario px-5 py-2 font-bold text-white hover:bg-oscuro"
+          >
+            Ver mi registro
+          </button>
+          <button
+            type="button"
+            data-borrar-registro
+            class="cursor-pointer rounded-full border-2 border-primario px-5 py-2 font-bold text-primario hover:bg-white"
+          >
+            Borrar mi registro
+          </button>
+        </div>
+        <p data-resultado-registro role="status" class="mb-0 text-left! font-bold" />
+      </div>
+    )
+  }
 
   <h2>Cookies de terceros</h2>
   <p>Algunos servicios que aparecen en el sitio pertenecen a otras empresas y pueden usar sus propias cookies:</p>
@@ -81,3 +116,70 @@ const cookiesAnalytics = [
 
   <p>Para saber cómo tratamos sus datos personales, consulte nuestro <a href="/aviso-de-privacidad">aviso de privacidad</a>.</p>
 </Legal>
+
+<script>
+  // Consultar o borrar el registro propio en /api/consentimientos/:id
+  const CLAVE = 'hd_consentimiento';
+  const resultado = document.querySelector<HTMLElement>('[data-resultado-registro]');
+
+  function leerId(): string | null {
+    try {
+      return JSON.parse(localStorage.getItem(CLAVE) ?? 'null')?.id ?? null;
+    } catch {
+      return null;
+    }
+  }
+
+  function mostrar(texto: string) {
+    if (resultado) resultado.textContent = texto;
+  }
+
+  const fecha = (iso: string) =>
+    new Date(iso).toLocaleString('es-MX', { dateStyle: 'long', timeStyle: 'short', timeZone: 'America/Mexico_City' });
+
+  document.querySelector('[data-ver-registro]')?.addEventListener('click', async () => {
+    const id = leerId();
+    if (!id) return mostrar('Este navegador no tiene ninguna decisión guardada.');
+    try {
+      const respuesta = await fetch(`/api/consentimientos/${id}`);
+      if (respuesta.status === 404) return mostrar('No tenemos ningún registro de este navegador.');
+      if (!respuesta.ok) throw new Error();
+      const registro: { decision: string; version: string; actualizadoEn: string } = await respuesta.json();
+      mostrar(
+        `Usted ${registro.decision === 'aceptado' ? 'aceptó' : 'rechazó'} las cookies de analítica ` +
+          `(versión ${registro.version} de la política). Último cambio: ${fecha(registro.actualizadoEn)}`,
+      );
+    } catch {
+      mostrar('No pudimos consultar su registro. Intente más tarde.');
+    }
+  });
+
+  document.querySelector('[data-borrar-registro]')?.addEventListener('click', async () => {
+    const id = leerId();
+    if (!id) return mostrar('Este navegador no tiene ninguna decisión guardada.');
+    try {
+      const respuesta = await fetch(`/api/consentimientos/${id}`, { method: 'DELETE' });
+      if (!respuesta.ok && respuesta.status !== 404) throw new Error();
+    } catch {
+      return mostrar('No pudimos borrar su registro. Intente más tarde.');
+    }
+    // También se borra la decisión local y las cookies de Analytics; al recargar, el banner vuelve a preguntar
+    try {
+      localStorage.removeItem(CLAVE);
+    } catch {
+      // Sin almacenamiento disponible
+    }
+    const host = location.hostname;
+    document.cookie
+      .split(';')
+      .map((galleta) => galleta.split('=')[0].trim())
+      .filter((nombre) => nombre === '_ga' || nombre.startsWith('_ga_'))
+      .forEach((nombre) =>
+        ['', host, `.${host.replace(/^www\./, '')}`].forEach((dominio) => {
+          document.cookie = `${nombre}=; Max-Age=0; path=/${dominio ? `; domain=${dominio}` : ''}`;
+        }),
+      );
+    mostrar('Listo: borramos su registro y su decisión. En un momento le volveremos a preguntar.');
+    setTimeout(() => location.reload(), 2500);
+  });
+</script>

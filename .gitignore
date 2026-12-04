@@ -27,3 +27,8 @@ pnpm-debug.log*
 
 # Local Netlify folder
 .netlify
+
+# estado local de Cloudflare (wrangler / vite-plugin)
+.wrangler/
+# tipos de Cloudflare, se generan con `wrangler types` (npm run dev / npm run check)
+worker-configuration.d.ts

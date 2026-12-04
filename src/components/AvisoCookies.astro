@@ -60,6 +60,8 @@ const gaId = import.meta.env.PUBLIC_GA_MEASUREMENT_ID ?? '';
     decision: Decision;
     version: string;
     fecha: string;
+    /** true cuando el registro ya quedó guardado en el servidor (/api/consentimientos) */
+    registrado?: boolean;
   }
 
   const CLAVE = 'hd_consentimiento';
@@ -87,18 +89,54 @@ const gaId = import.meta.env.PUBLIC_GA_MEASUREMENT_ID ?? '';
     return registro && registro.version === version ? registro.decision : null;
   }
 
-  function guardar(decision: Decision) {
-    const registro: Registro = {
-      // Se conserva el mismo id aunque la persona cambie de opinión
-      id: leerGuardado()?.id ?? crypto.randomUUID(),
-      decision,
-      version,
-      fecha: new Date().toISOString(),
-    };
+  function escribir(registro: Registro) {
     try {
       localStorage.setItem(CLAVE, JSON.stringify(registro));
     } catch {
       // Sin almacenamiento disponible: la decisión vale sólo para esta visita
+    }
+  }
+
+  function guardar(decision: Decision): Registro {
+    const anterior = leerGuardado();
+    const registro: Registro = {
+      // Se conserva el mismo id aunque la persona cambie de opinión
+      id: anterior?.id ?? crypto.randomUUID(),
+      decision,
+      version,
+      fecha: new Date().toISOString(),
+      registrado: anterior?.registrado ?? false,
+    };
+    escribir(registro);
+    return registro;
+  }
+
+  /**
+   * Guarda la decisión en el registro de consentimientos del servidor: POST la primera vez, PUT cuando cambia.
+   * Si el servidor no responde, no pasa nada: la decisión ya quedó en el navegador y se reintenta en el próximo cambio.
+   */
+  async function registrarEnServidor(registro: Registro) {
+    const enviar = (metodo: 'POST' | 'PUT', url: string, cuerpo: object) =>
+      fetch(url, {
+        method: metodo,
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(cuerpo),
+        keepalive: true,
+      });
+    const datos = { decision: registro.decision, version: registro.version };
+    const urlPropia = `/api/consentimientos/${registro.id}`;
+    try {
+      let respuesta: Response | null = null;
+      if (registro.registrado) respuesta = await enviar('PUT', urlPropia, datos);
+      // Primera vez, o el registro se borró en el servidor: se crea
+      if (!respuesta || respuesta.status === 404) {
+        respuesta = await enviar('POST', '/api/consentimientos', { id: registro.id, ...datos });
+      }
+      // Ya existía (por ejemplo, se borró el dato local pero no el id): se actualiza
+      if (respuesta.status === 409) respuesta = await enviar('PUT', urlPropia, datos);
+      if (respuesta.ok) escribir({ ...registro, registrado: true });
+    } catch {
+      // Sin conexión con el servidor
     }
   }
 
@@ -157,7 +195,8 @@ const gaId = import.meta.env.PUBLIC_GA_MEASUREMENT_ID ?? '';
   aviso?.querySelectorAll<HTMLButtonElement>('[data-decision]').forEach((boton) =>
     boton.addEventListener('click', () => {
       const elegida = boton.dataset.decision as Decision;
-      guardar(elegida);
+      const registro = guardar(elegida);
+      void registrarEnServidor(registro);
       aviso.hidden = true;
       if (elegida === 'aceptado') cargarAnalytics();
       else apagarAnalytics();

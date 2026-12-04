@@ -43,6 +43,13 @@ const telefonos = clinica.telefonos.map((t) => t.numero).join(' o ');
     Estos datos no lo identifican: no incluyen su nombre, su teléfono ni datos de salud, y Google Analytics no guarda su
     dirección IP. Configuramos Google Analytics para conservarlos el tiempo mínimo que permite: 2 meses.
   </p>
+  <p>
+    <strong>Constancia de su decisión sobre cookies.</strong> Cuando acepta o rechaza las cookies de analítica, guardamos
+    en nuestro servidor una constancia de esa decisión: un identificador aleatorio que genera su propio navegador, si
+    aceptó o rechazó, la versión de la política de cookies y las fechas. No incluye su nombre, su teléfono, su dirección
+    IP ni datos de salud. La usamos sólo para demostrar que le pedimos permiso, y la conservamos hasta{' '}
+    {clinica.politicaCookies.mesesDeConservacion / 12} años después de su último cambio. Puede consultarla o borrarla en la <a href="/cookies">política de cookies</a>.
+  </p>
 
   <h2>3. Para qué usamos sus datos</h2>
   <p>Finalidades necesarias para atenderle:</p>
@@ -82,7 +89,11 @@ const telefonos = clinica.telefonos.map((t) => t.numero).join(' o ');
       <strong>Google LLC</strong>, por medio de Google Analytics, para las estadísticas de uso de esta página. Estos datos
       pueden tratarse fuera de México, incluidos los Estados Unidos.
     </li>
-    <li><strong>Cloudflare, Inc.</strong>, que aloja este sitio y lo protege.</li>
+    <li><strong>Cloudflare, Inc.</strong>, que aloja este sitio, lo protege y lo conecta con nuestra base de datos.</li>
+    <li>
+      <strong>PingCAP</strong>, por medio de TiDB Cloud, que guarda la base de datos con las constancias de decisión sobre
+      cookies. Estos datos pueden guardarse fuera de México.
+    </li>
   </ul>
 
   <h2>6. Cómo protegemos sus datos</h2>
