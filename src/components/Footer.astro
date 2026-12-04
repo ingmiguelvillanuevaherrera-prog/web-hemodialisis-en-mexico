@@ -100,6 +100,14 @@ const anio = new Date().getFullYear();
         <p class="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-white/85">
           <a href="/aviso-de-privacidad" class="underline hover:text-white">Aviso de privacidad</a>
           <a href="/cookies" class="underline hover:text-white">Política de cookies</a>
+          {/* Sólo existe si hay Analytics: vuelve a abrir el banner de cookies (lo maneja AvisoCookies.astro) */}
+          {
+            import.meta.env.PUBLIC_GA_MEASUREMENT_ID && (
+              <button type="button" data-preferencias-cookies class="cursor-pointer underline hover:text-white">
+                Preferencias de cookies
+              </button>
+            )
+          }
         </p>
       </div>
     </div>

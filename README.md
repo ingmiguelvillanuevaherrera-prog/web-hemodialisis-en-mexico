@@ -1,15 +1,38 @@
 # Web de Hemodiálisis en México (Coyoacán)
 
 Landing de la unidad de hemodiálisis de la Dra. Rosa María Zaragoza Rodríguez, hecha con Astro + Tailwind.
-Sitio estático: no hay base de datos ni formularios. El contacto es por WhatsApp y por llamada.
+Las páginas son estáticas y no hay formularios: el contacto es por WhatsApp y por llamada. Sólo la API de `/api`
+corre en el servidor (Cloudflare Workers) y guarda en MySQL el registro de decisiones sobre cookies.
 
 ## Cómo correrla
 
 ```sh
 npm install
-npm run dev      # http://localhost:4321
-npm run build    # genera la carpeta dist/ para publicar
+npm run dev        # http://localhost:4321 (con la API, si el MySQL local está encendido)
+npm run build      # genera dist/client (páginas) y dist/server (API)
+npm run db:migrar  # crea o actualiza las tablas de MySQL
 ```
+
+### Base de datos en local
+
+1. Instalar MySQL 8.4 (`winget install Oracle.MySQL`) y crear una base `hemodialisis` con un usuario sólo para ella
+   (autenticación `mysql_native_password`, igual que TiDB Cloud). MySQL debe escuchar sólo en `127.0.0.1`.
+2. Copiar `.env.example` como `.env` y llenar `CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_HYPERDRIVE`.
+3. `npm run db:migrar` y luego `npm run dev`.
+
+Las migraciones están en `db/migraciones/` y se aplican en orden; la tabla `migraciones_aplicadas` lleva la cuenta.
+
+### API
+
+| Método | Ruta | Qué hace |
+|---|---|---|
+| POST | `/api/consentimientos` | Guarda la decisión la primera vez (`{ id, decision, version }`) |
+| GET | `/api/consentimientos/:id` | Consulta el registro propio |
+| PUT | `/api/consentimientos/:id` | Cambia la decisión (`{ decision, version }`) |
+| DELETE | `/api/consentimientos/:id` | Borra el registro |
+
+El `id` es un UUID que genera el navegador del visitante. No se guardan nombres, teléfonos ni direcciones IP. Los datos
+inválidos responden 400, un id que no existe 404, otro sitio web 403 y la base caída 503.
 
 ## Dónde se cambia cada cosa
 
@@ -22,6 +45,7 @@ npm run build    # genera la carpeta dist/ para publicar
 | Cabeceras de seguridad y lista de sitios externos permitidos (CSP) | `public/_headers` |
 | Aviso de privacidad y cookies | `src/pages/aviso-de-privacidad.astro` y `src/pages/cookies.astro` |
 | Dominio | `astro.config.mjs` (`site`) y `public/robots.txt` |
+| Google Analytics | Variable `PUBLIC_GA_MEASUREMENT_ID`: `.env` en local (copia `.env.example`) y variables de Cloudflare. El banner de cookies está en `src/components/AvisoCookies.astro` |
 | Orden de las secciones | `src/pages/index.astro` |
 
 ## Pendiente de la clínica

@@ -1,0 +1,18 @@
+// Configuración de Cloudflare Workers para el sitio (lo usa el adaptador @astrojs/cloudflare).
+// Las páginas siguen siendo estáticas; sólo /api/* corre en el servidor.
+{
+  "name": "web-hemodialisis-en-mexico",
+  "compatibility_date": "2026-12-01",
+  // mysql2 necesita las APIs de Node.js
+  "compatibility_flags": ["nodejs_compat"],
+  "hyperdrive": [
+    {
+      // Conexión a la base MySQL de producción (TiDB Cloud) por medio de Hyperdrive.
+      // PENDIENTE: reemplazar este id por el de la configuración de Hyperdrive que se cree en Cloudflare.
+      // En local, la variable CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_HYPERDRIVE (archivo .env) apunta al MySQL
+      // de la computadora.
+      "binding": "HYPERDRIVE",
+      "id": "00000000000000000000000000000000"
+    }
+  ]
+}

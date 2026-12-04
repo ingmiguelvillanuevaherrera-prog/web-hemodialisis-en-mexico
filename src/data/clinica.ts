@@ -30,6 +30,17 @@ export const clinica = {
 
   /** Registro sanitario y certificaciones (se muestran en el footer y en Nosotros) */
   cofepris: '103300201A2568F',
+
+  /**
+   * Política de cookies. Si cambia la versión, el banner vuelve a pedir permiso a todos los visitantes.
+   * Cambiarla cada vez que se agreguen cookies o servicios nuevos. (.2: se agregó el registro de decisiones en el servidor.)
+   */
+  politicaCookies: {
+    version: '2026-12-03.2',
+    actualizada: '3 de diciembre de 2026',
+    /** Meses que se guarda en el servidor la constancia de cada decisión, desde su último cambio. */
+    mesesDeConservacion: 24,
+  },
   iso: 'ISO 9001:2015',
 
   /** Links del perfil de Google Maps de la clínica (pendientes). Si están vacíos, no se muestran los botones de Google. */
