@@ -15,6 +15,7 @@ import {
 } from '../../../lib/api';
 import { actualizar, borrar, idValido, obtener, validarDatos } from '../../../lib/consentimientos';
 
+// Corre en el servidor en cada petición (no se genera al compilar como las páginas)
 export const prerender = false;
 
 const ID_INVALIDO = 'El id debe ser un UUID versión 4.';
@@ -27,6 +28,7 @@ export const GET: APIRoute = ({ params }) =>
     return registro ? json(registro) : error(404, NO_EXISTE);
   });
 
+// Los métodos que cambian datos (PUT y DELETE) sólo se aceptan desde este mismo sitio
 export const PUT: APIRoute = ({ params, request }) =>
   conManejoDeErrores(async () => {
     if (!origenPermitido(request)) return error(403, 'Origen no permitido.');

@@ -44,6 +44,7 @@ export async function leerJson(request: Request): Promise<{ datos: unknown } | {
     return { respuesta: error(415, 'El cuerpo debe ser JSON (Content-Type: application/json).') };
   }
   const texto = await request.text();
+  // Se mide en bytes, no en letras: una letra con acento ocupa 2
   if (new TextEncoder().encode(texto).length > TAMANO_MAXIMO) {
     return { respuesta: error(413, 'El cuerpo es demasiado grande.') };
   }
