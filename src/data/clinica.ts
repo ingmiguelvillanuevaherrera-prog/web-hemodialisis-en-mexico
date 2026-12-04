@@ -95,7 +95,7 @@ export const clinica = {
       {
         titulo: '¿Cómo es una sesión?',
         icono: 'Activity',
-        intro: 'Dura 3 horas. Lo ideal son 4 sesiones por semana, pero nos adaptamos a sus necesidades.',
+        intro: 'Dura 3 horas. Lo ideal son 3 sesiones por semana, pero nos adaptamos a sus necesidades.',
         puntos: [
           'Llega, le pesamos y tomamos su presión y signos vitales.',
           'Le conectamos a la máquina por su fístula o catéter.',

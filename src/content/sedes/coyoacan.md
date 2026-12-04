@@ -20,7 +20,7 @@ comodidades:
 ubicaciones:
   - nombre: Coyoacán
     servicio: Hemodiálisis y consulta
-    lugar: Sótano del Hospital Merlos
+    lugar: Sótano del Hospital Merlos, enfrente de la farmacia
     direccion:
       calle: Estadio Azteca 179, int. sótano
       colonia: Col. El Caracol (Santa Úrsula Coapa)
@@ -126,7 +126,7 @@ faqs:
   - pregunta: ¿Qué es la hemodiálisis?
     respuesta: Es un tratamiento que limpia la sangre de desechos y del exceso de líquido con ayuda de una máquina y un filtro especial, cuando los riñones ya no pueden hacerlo por sí solos.
   - pregunta: ¿Cuánto dura una sesión y cada cuándo se hace?
-    respuesta: Cada sesión dura 3 horas. Lo ideal es hacerla 4 veces por semana, pero nos adaptamos a tus necesidades.
+    respuesta: Cada sesión dura 3 horas. Lo ideal es hacerla 3 veces por semana, pero nos adaptamos a tus necesidades.
   - pregunta: ¿Quién me puede enviar?
     respuesta: Puede enviarte tu médico general o un especialista.
   - pregunta: ¿Qué necesito para empezar mi tratamiento aquí?
