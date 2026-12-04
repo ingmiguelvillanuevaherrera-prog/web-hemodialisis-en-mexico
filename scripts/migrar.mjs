@@ -25,11 +25,13 @@ const conexion = await mysql.createConnection({
   user: decodeURIComponent(destino.username),
   password: decodeURIComponent(destino.password),
   database: destino.pathname.slice(1),
+  // Permite correr de una vez un archivo .sql con varias sentencias
   multipleStatements: true,
   ssl: esLocal ? undefined : { minVersion: 'TLSv1.2', rejectUnauthorized: true },
 });
 
 try {
+  // Tabla que recuerda qué migraciones ya se corrieron, para no repetirlas
   await conexion.query(`CREATE TABLE IF NOT EXISTS migraciones_aplicadas (
     nombre     VARCHAR(100) NOT NULL PRIMARY KEY,
     aplicada_en DATETIME    NOT NULL DEFAULT CURRENT_TIMESTAMP
@@ -37,6 +39,7 @@ try {
   const [filas] = await conexion.query('SELECT nombre FROM migraciones_aplicadas');
   const aplicadas = new Set(filas.map((fila) => fila.nombre));
 
+  // Por orden de nombre (001_, 002_, …): así se aplican en el orden en que se escribieron
   const archivos = (await readdir('db/migraciones')).filter((nombre) => nombre.endsWith('.sql')).sort();
   const pendientes = archivos.filter((nombre) => !aplicadas.has(nombre));
 

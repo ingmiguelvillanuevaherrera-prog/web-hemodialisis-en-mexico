@@ -5,11 +5,13 @@ import type { APIRoute } from 'astro';
 import { conManejoDeErrores, error, json, leerJson, metodoNoPermitido, origenPermitido } from '../../../lib/api';
 import { crear, validarDatos } from '../../../lib/consentimientos';
 
+// Corre en el servidor en cada petición (no se genera al compilar como las páginas)
 export const prerender = false;
 
 export const POST: APIRoute = ({ request }) =>
   conManejoDeErrores(async () => {
     if (!origenPermitido(request)) return error(403, 'Origen no permitido.');
+    // Si el cuerpo no sirve, leerJson ya trae lista la respuesta de error
     const cuerpo = await leerJson(request);
     if ('respuesta' in cuerpo) return cuerpo.respuesta;
 

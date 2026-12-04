@@ -32,6 +32,7 @@ export function validarDatos(
   if (typeof datos !== 'object' || datos === null || Array.isArray(datos)) {
     return { ok: false, error: 'El cuerpo debe ser un objeto JSON.' };
   }
+  // Cualquier campo que no sea id, decision o version se rechaza
   const { id, decision, version, ...sobrantes } = datos as Record<string, unknown>;
   if (Object.keys(sobrantes).length > 0) {
     return { ok: false, error: `Campos no permitidos: ${Object.keys(sobrantes).join(', ')}.` };
@@ -55,6 +56,7 @@ interface FilaConsentimiento extends RowDataPacket {
   actualizado_en: Date;
 }
 
+/** Convierte una fila de la base (nombres con guion bajo) al formato que devuelve la API. */
 function aConsentimiento(fila: FilaConsentimiento): Consentimiento {
   return {
     id: fila.id,
@@ -65,6 +67,7 @@ function aConsentimiento(fila: FilaConsentimiento): Consentimiento {
   };
 }
 
+// Lee un registro por id. Los "?" se llenan aparte con los valores, así nunca se mezcla texto del visitante con el SQL
 const SELECCION = 'SELECT id, decision, version_politica, creado_en, actualizado_en FROM consentimientos WHERE id = ?';
 
 export function obtener(id: string): Promise<Consentimiento | null> {
@@ -77,7 +80,8 @@ export function obtener(id: string): Promise<Consentimiento | null> {
 /** Crea el registro. Devuelve null si ese id ya existe. */
 export function crear(id: string, decision: Decision): Promise<Consentimiento | null> {
   return conBaseDeDatos(async (conexion) => {
-    // De paso borra los registros que ya pasaron su plazo de conservación (máximo 100 por vez)
+    // De paso borra los registros que ya pasaron su plazo de conservación (máximo 100 por vez).
+    // El número de meses viene de clinica.ts, no del visitante: por eso puede ir escrito dentro del SQL.
     await conexion.execute(
       `DELETE FROM consentimientos WHERE actualizado_en < UTC_TIMESTAMP() - INTERVAL ${clinica.politicaCookies.mesesDeConservacion} MONTH LIMIT 100`,
     );
@@ -88,6 +92,7 @@ export function crear(id: string, decision: Decision): Promise<Consentimiento | 
         clinica.politicaCookies.version,
       ]);
     } catch (error) {
+      // Llave primaria repetida: ese id ya está registrado
       if ((error as { code?: string }).code === 'ER_DUP_ENTRY') return null;
       throw error;
     }
