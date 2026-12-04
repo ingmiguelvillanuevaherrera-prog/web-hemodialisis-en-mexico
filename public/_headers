@@ -6,12 +6,14 @@
 #   - frame-src:  mapas de Google y el recuadro de opiniones de Doctoralia.
 #   - img-src:    fotos propias, fotos de Unsplash y el píxel de Google Analytics.
 #   - connect-src: envío de estadísticas a Google Analytics.
+#   - cloudflareinsights.com: contador de visitas de Cloudflare (Web Analytics, sin cookies). Cloudflare lo inserta
+#     sólo en el dominio real, no en las vistas previas de pages.dev.
 # Si se agrega un servicio nuevo (otro widget, otro mapa, fotos de otro sitio), hay que sumarlo aquí o el navegador lo
 # bloquea. Revisar la consola del navegador: ahí aparece qué se bloqueó y por qué.
 
 /*
   Strict-Transport-Security: max-age=31536000; includeSubDomains
-  Content-Security-Policy: default-src 'self'; script-src 'self' https://platform.docplanner.com https://www.googletagmanager.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://images.unsplash.com https://*.google-analytics.com https://*.googletagmanager.com; font-src 'self'; connect-src 'self' https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com; frame-src https://www.google.com https://maps.google.com https://widgets.doctoralia.com.mx; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'; upgrade-insecure-requests
+  Content-Security-Policy: default-src 'self'; script-src 'self' https://platform.docplanner.com https://www.googletagmanager.com https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://images.unsplash.com https://*.google-analytics.com https://*.googletagmanager.com; font-src 'self'; connect-src 'self' https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com https://cloudflareinsights.com; frame-src https://www.google.com https://maps.google.com https://widgets.doctoralia.com.mx; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'; upgrade-insecure-requests
   X-Content-Type-Options: nosniff
   X-Frame-Options: DENY
   Referrer-Policy: strict-origin-when-cross-origin
