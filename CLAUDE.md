@@ -27,7 +27,10 @@ Landing de la unidad de hemodiálisis **"Hemodiálisis en México"**, dirigida p
 - **DNS:** Cloudflare (`monika.ns.cloudflare.com` y `roman.ns.cloudflare.com`, puestos en Akky). Los registros nuevos
   (correo, verificaciones de Google) se agregan en Cloudflare, no en Akky. No hace falta el "DNS Personalizado" de
   pago de Akky.
-- **HTTPS:** certificado automático de Cloudflare.
+- **HTTPS:** certificado automático de Cloudflare. Además, `public/_headers` manda HSTS (el navegador nunca entra sin
+  cifrado) y una política de contenido (CSP) que sólo deja cargar recursos del propio sitio, Doctoralia, mapas de Google,
+  Unsplash y Google Analytics. **Si se agrega un servicio externo nuevo, hay que sumarlo a la CSP o el navegador lo
+  bloquea.** Por eso `astro.config.mjs` saca los scripts a archivos aparte (`assetsInlineLimit: 0`).
 - **Google Search Console:** propiedad de dominio verificada con la cuenta de la clínica mediante un registro TXT
   en Cloudflare (no borrarlo). El sitemap `sitemap-index.xml` ya está enviado.
 
@@ -43,6 +46,7 @@ Landing de la unidad de hemodiálisis **"Hemodiálisis en México"**, dirigida p
 | Banner de cookies y Google Analytics | `src/components/AvisoCookies.astro`; versión de la política en `clinica.ts` (`politicaCookies`) |
 | ID de Google Analytics | Variable `PUBLIC_GA_MEASUREMENT_ID`: `.env` en local (ver `.env.example`) y variables de Cloudflare Pages (Production y Preview) |
 | Logo (riñón) y favicon | `public/logo.png`, `public/favicon.png` |
+| Cabeceras de seguridad (HSTS, CSP con la lista de sitios permitidos) | `public/_headers` |
 
 ## Decisiones ya tomadas (no cambiarlas sin preguntar)
 - **Contacto: WhatsApp y llamadas** (55 1954 8929 y 55 4842 5937; el 55 1242 4727 ya no funciona). No hay formularios.
