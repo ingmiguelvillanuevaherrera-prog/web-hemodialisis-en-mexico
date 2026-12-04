@@ -47,6 +47,7 @@ const { doctoralia, googlePerfil, googleEscribirResena } = clinica;
           <Icono nombre="ExternalLink" class="size-5" />
         </a>
       </div>
+      {/* El widget se inserta tal cual; su script viene de Doctoralia (permitido en la CSP de public/_headers) */}
       {doctoralia.widget && <div class="mt-8 flex justify-center" set:html={doctoralia.widget} />}
     </div>
 

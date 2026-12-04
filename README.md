@@ -19,6 +19,7 @@ npm run build    # genera la carpeta dist/ para publicar
 | Ubicaciones y horarios, fotos, precio, servicios, equipo, preguntas | `src/content/sedes/coyoacan.md` |
 | Logo | `public/logo.png` (ícono del riñón, limpiado de una foto) y `public/favicon.png`. Si llega el archivo original, reemplázalos |
 | Colores y fuente | `src/styles/global.css` (bloque `@theme`) |
+| Cabeceras de seguridad y lista de sitios externos permitidos (CSP) | `public/_headers` |
 | Aviso de privacidad y cookies | `src/pages/aviso-de-privacidad.astro` y `src/pages/cookies.astro` |
 | Dominio | `astro.config.mjs` (`site`) y `public/robots.txt` |
 | Google Analytics | Variable `PUBLIC_GA_MEASUREMENT_ID`: `.env` en local (copia `.env.example`) y variables de Cloudflare. El banner de cookies está en `src/components/AvisoCookies.astro` |
@@ -48,5 +49,6 @@ tenga el link).
 - DNS: Cloudflare (`monika.ns.cloudflare.com` y `roman.ns.cloudflare.com`, puestos en Akky). Los registros nuevos
   (por ejemplo, los del correo) se agregan en Cloudflare, no en Akky.
 - `www` redirige al dominio sin `www` con una Redirect Rule de Cloudflare.
-- HTTPS: certificado automático de Cloudflare.
+- HTTPS: certificado automático de Cloudflare, con HSTS y demás cabeceras de seguridad en `public/_headers`. Si se
+  agrega un servicio externo (otro widget, mapa o fuente de fotos), hay que sumarlo a la CSP de ese archivo.
 - Google Search Console: propiedad de dominio verificada con un registro TXT en Cloudflare (no borrarlo).

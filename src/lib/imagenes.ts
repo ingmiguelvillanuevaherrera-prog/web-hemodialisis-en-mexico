@@ -11,6 +11,7 @@ export function foto(src: string, ancho: number) {
   return url.toString();
 }
 
+/** Varios tamaños de la misma foto, para que el navegador descargue el más chico que se vea bien en esa pantalla */
 export function srcset(src: string, anchos: number[]) {
   if (!src.includes('images.unsplash.com')) return undefined;
   return anchos.map((ancho) => `${foto(src, ancho)} ${ancho}w`).join(', ');

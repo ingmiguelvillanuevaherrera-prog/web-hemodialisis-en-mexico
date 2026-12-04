@@ -10,5 +10,8 @@ export default defineConfig({
   integrations: [sitemap()],
   vite: {
     plugins: [tailwindcss()],
+    // Scripts siempre como archivo aparte (no dentro del HTML), para que la política de contenido (CSP) en
+    // public/_headers no tenga que permitir scripts en línea.
+    build: { assetsInlineLimit: 0 },
   },
 });

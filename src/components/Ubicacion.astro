@@ -13,6 +13,7 @@ interface Props {
 const { ubicaciones } = Astro.props;
 // Mapa embebido de Google sin API key
 const mapaUrl = (busqueda: string) => `https://www.google.com/maps?q=${encodeURIComponent(busqueda)}&output=embed`;
+// Abre Google Maps con la ruta desde donde esté el paciente hasta la dirección
 const comoLlegarUrl = (busqueda: string) =>
   `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(busqueda)}`;
 ---
@@ -25,7 +26,7 @@ const comoLlegarUrl = (busqueda: string) =>
       {
         ubicaciones.map((u, i) => (
           <article class="flex flex-col overflow-hidden rounded-foto bg-white ring-1 ring-borde">
-            <!-- Qué se atiende en esta ubicación, arriba del mapa -->
+            <!-- Qué se atiende en esta ubicación, arriba del mapa. La primera (hemodiálisis) va en color fuerte -->
             <p
               class:list={[
                 'flex items-center gap-2 px-6 py-3.5 font-black md:px-8',

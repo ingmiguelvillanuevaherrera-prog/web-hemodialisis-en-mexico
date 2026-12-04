@@ -1,4 +1,5 @@
 ---
+// Barra superior fija: logo, menú, teléfono y WhatsApp. En pantallas chicas el menú se abre con el botón ☰.
 import { clinica, telefonoPrincipal } from '../data/clinica';
 import Icono from './Icono.astro';
 import Logo from './Logo.astro';
@@ -11,6 +12,7 @@ import BotonWhatsApp from './BotonWhatsApp.astro';
       <Logo />
     </a>
 
+    <!-- Los enlaces llevan "/" delante para que también funcionen desde las páginas legales -->
     <nav aria-label="Principal" class="hidden xl:block">
       <ul class="flex gap-6 text-[15px] font-bold text-oscuro">
         {
@@ -87,6 +89,8 @@ import BotonWhatsApp from './BotonWhatsApp.astro';
 </header>
 
 <script>
+  // Menú de celular: abre y cierra, cambia el ícono ☰/✕ y avisa a lectores de pantalla (aria-expanded).
+  // Se cierra solo al elegir una opción.
   const boton = document.getElementById('menu-boton');
   const menu = document.getElementById('menu-movil');
   const iconoAbrir = boton?.querySelector<HTMLElement>('[data-icono-abrir]');
