@@ -63,11 +63,13 @@ const gaId = import.meta.env.PUBLIC_GA_MEASUREMENT_ID ?? '';
   }
 
   const CLAVE = 'hd_consentimiento';
+  // window con las propiedades que usa Google (dataLayer, gtag y la bandera ga-disable-<ID>)
   const ventana = window as unknown as Record<string, unknown> & {
     dataLayer?: unknown[];
     gtag?: (...args: unknown[]) => void;
   };
 
+  // Este script corre en el navegador: el ID y la versión le llegan por los atributos data-* del banner
   const aviso = document.getElementById('aviso-cookies');
   const gaId = aviso?.dataset.gaId ?? '';
   const version = aviso?.dataset.version ?? '';
@@ -102,8 +104,10 @@ const gaId = import.meta.env.PUBLIC_GA_MEASUREMENT_ID ?? '';
     }
   }
 
+  /** Prepara gtag con permiso sólo para estadística (nada de publicidad) y descarga el script de Google. */
   function cargarAnalytics() {
     if (!gaId || ventana.gtag) return;
+    // Por si se había apagado antes en esta misma visita
     ventana[`ga-disable-${gaId}`] = false;
     ventana.dataLayer = ventana.dataLayer ?? [];
     ventana.gtag = function gtag() {
@@ -126,10 +130,12 @@ const gaId = import.meta.env.PUBLIC_GA_MEASUREMENT_ID ?? '';
     document.head.appendChild(script);
   }
 
+  /** Deja de mandar datos a Google y borra sus cookies. */
   function apagarAnalytics() {
     if (gaId) ventana[`ga-disable-${gaId}`] = true;
     ventana.gtag?.('consent', 'update', { analytics_storage: 'denied' });
-    // Borra las cookies que Analytics haya dejado (_ga y _ga_<ID>)
+    // Borra las cookies que Analytics haya dejado (_ga y _ga_<ID>). Se prueba con y sin dominio porque una cookie
+    // sólo se borra si se indica el mismo dominio con el que se creó.
     const host = location.hostname;
     const dominios = ['', host, `.${host.replace(/^www\./, '')}`];
     document.cookie
@@ -179,6 +185,7 @@ const gaId = import.meta.env.PUBLIC_GA_MEASUREMENT_ID ?? '';
     const esLlamada = href.startsWith('tel:');
     if (!esWhatsApp && !esLlamada) return;
 
+    // Sección donde está el botón, para saber cuál se usa más. El inicio no tiene id: se reconoce por ser la primera.
     const contenedor = enlace.closest('header, footer, section');
     const ubicacion =
       contenedor?.id ||
