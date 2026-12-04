@@ -41,6 +41,7 @@ const { informacion } = clinica;
                   <span class="grid size-6 shrink-0 place-items-center rounded-full bg-primario text-xs font-black text-white">
                     {i + 1}
                   </span>
+                  {/* Un punto puede ser sólo texto, o { titulo, texto }: el título va en negritas */}
                   {typeof punto === 'string' ? (
                     <span class="leading-snug">{punto}</span>
                   ) : (

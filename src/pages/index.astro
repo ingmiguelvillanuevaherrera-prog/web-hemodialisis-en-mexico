@@ -21,12 +21,14 @@ import { obtenerSede } from '../lib/sede';
 import { foto } from '../lib/imagenes';
 
 const sede = await obtenerSede();
+// La primera ubicación es la unidad de hemodiálisis: su dirección es la que se le da a Google
 const unidad = sede.ubicaciones[0];
 
 const titulo = `Hemodiálisis en ${sede.alcaldia}, CDMX | ${clinica.nombre}`;
 const descripcion = `Hemodiálisis segura y accesible en ${sede.alcaldia} con la nefróloga ${clinica.doctora.nombre}. Turno matutino y emergencias de hemodiálisis las 24 horas.`;
 const imagen = foto(sede.fotoPortada.src, 1200);
 
+// Datos estructurados (schema.org) que Google lee para mostrar la ficha de la clínica y las preguntas frecuentes
 const jsonLd = [
   {
     '@context': 'https://schema.org',

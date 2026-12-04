@@ -1,4 +1,5 @@
 ---
+// Pie de página: logo, certificaciones, navegación y contacto de la unidad principal.
 import { clinica } from '../data/clinica';
 import type { Sede } from '../lib/sede';
 import Logo from './Logo.astro';
@@ -11,6 +12,7 @@ interface Props {
 
 const { sede } = Astro.props;
 const principal = sede.ubicaciones[0];
+// Año del ©: se calcula al compilar, así que se actualiza con cada publicación
 const anio = new Date().getFullYear();
 ---
 

@@ -18,6 +18,7 @@ const { sede } = Astro.props;
 ---
 
 <section class="relative isolate overflow-hidden bg-oscuro">
+  <!-- Foto de fondo: se amplía un poco (scale-105) para esconder los bordes del difuminado; carga primero -->
   <img
     src={foto(sede.fotoPortada.src, 1600)}
     srcset={srcset(sede.fotoPortada.src, [800, 1200, 1600, 2000])}
@@ -26,6 +27,7 @@ const { sede } = Astro.props;
     class="absolute inset-0 -z-10 size-full scale-105 object-cover blur-[3px]"
     fetchpriority="high"
   />
+  <!-- Velo malva para que el texto blanco se lea sobre cualquier foto -->
   <div class="absolute inset-0 -z-10 bg-oscuro/85"></div>
   <!-- Luz suave detrás del logo -->
   <div
