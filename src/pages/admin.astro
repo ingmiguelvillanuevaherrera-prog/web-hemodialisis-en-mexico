@@ -5,8 +5,10 @@ import { clinica } from '../data/clinica';
 import { contarConsentimientos, hoyEnCdmx, listarDias, restarDias, sumar } from '../lib/estadisticas';
 import type { DiaAnalytics } from '../lib/ga4';
 
+// Se arma en el servidor en cada visita, con los datos al día de la base
 export const prerender = false;
 
+// Sólo se aceptan 7, 30 o 90 días; cualquier otro valor usa 30
 const PERIODOS = [7, 30, 90];
 const pedido = Number(Astro.url.searchParams.get('dias'));
 const periodo = PERIODOS.includes(pedido) ? pedido : 30;
@@ -58,8 +60,10 @@ const paso = pasoRedondo(maximo);
 const tope = Math.max(paso, Math.ceil(maximo / paso) * paso);
 const marcas = Array.from({ length: Math.round(tope / paso) + 1 }, (_, i) => i * paso);
 
+// Cada día ocupa una ranura del mismo ancho; la columna mide hasta 24 px y deja aire a los lados
 const ranura = anchoUtil / serie.length;
 const anchoBarra = Math.min(24, Math.max(2, ranura - 2));
+// Convierte una cifra en su posición vertical (0 abajo, el tope arriba)
 const y = (valor: number) => MARGEN.arriba + altoUtil - (valor / tope) * altoUtil;
 const cadaCuanto = periodo <= 7 ? 1 : periodo <= 30 ? 5 : 14; // etiquetas del eje X
 
@@ -296,6 +300,7 @@ const admin = Astro.locals.admin;
         punto.addEventListener('pointerenter', () => {
           if (!tooltip) return;
           const d = punto.dataset;
+          // Se arma con textContent (no innerHTML): ningún dato se puede interpretar como código
           tooltip.replaceChildren();
           const titulo = document.createElement('p');
           titulo.className = 'font-bold text-oscuro';

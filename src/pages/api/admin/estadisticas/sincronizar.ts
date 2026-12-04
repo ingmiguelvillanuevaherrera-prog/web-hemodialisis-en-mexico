@@ -18,6 +18,7 @@ export const POST: APIRoute = ({ request }) =>
     try {
       dias = await traerUltimosDias(DIAS_A_SINCRONIZAR);
     } catch (falla) {
+      // Fallas de Google (permisos, llave, propiedad) se muestran con su motivo; las demás terminan en 503
       if (falla instanceof ErrorGa4) return error(502, falla.message);
       throw falla;
     }

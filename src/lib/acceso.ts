@@ -14,6 +14,7 @@ import { variable } from './config';
 
 export type ResultadoAcceso = { ok: true; correo: string; modoLocal: boolean } | { ok: false; motivo: string };
 
+// Llaves públicas de Access en memoria, para no descargarlas en cada petición
 const llavesPorEquipo = new Map<string, ReturnType<typeof createRemoteJWKSet>>();
 
 export async function validarAcceso(request: Request): Promise<ResultadoAcceso> {
@@ -21,6 +22,7 @@ export async function validarAcceso(request: Request): Promise<ResultadoAcceso> 
   const audiencia = variable('CF_ACCESS_AUD');
 
   if (!equipo || !audiencia) {
+    // import.meta.env.DEV sólo es true en `npm run dev`: en la versión publicada esta salida ni siquiera existe
     if (import.meta.env.DEV) return { ok: true, correo: 'modo local (sin Cloudflare Access)', modoLocal: true };
     return { ok: false, motivo: 'Cloudflare Access no está configurado.' };
   }
@@ -32,6 +34,7 @@ export async function validarAcceso(request: Request): Promise<ResultadoAcceso> 
     llavesPorEquipo.set(equipo, createRemoteJWKSet(new URL(`${equipo}/cdn-cgi/access/certs`)));
   }
   try {
+    // Revisa firma, emisor, audiencia y vigencia; si cualquiera falla, lanza un error y se niega el acceso
     const { payload } = await jwtVerify(token, llavesPorEquipo.get(equipo)!, {
       issuer: equipo,
       audience: audiencia,

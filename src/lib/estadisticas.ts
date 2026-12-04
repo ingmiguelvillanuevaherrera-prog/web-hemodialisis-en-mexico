@@ -33,6 +33,7 @@ export function fechaValida(valor: unknown): valor is string {
 
 /** Hoy en la Ciudad de México, AAAA-MM-DD. */
 export function hoyEnCdmx(): string {
+  // El formato de Canadá ('en-CA') da justo AAAA-MM-DD
   return new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Mexico_City' }).format(new Date());
 }
 
@@ -73,6 +74,7 @@ interface FilaDia extends RowDataPacket {
 export function guardarDias(dias: DiaAnalytics[]): Promise<number> {
   if (dias.length === 0) return Promise.resolve(0);
   return conBaseDeDatos(async (conexion) => {
+    // Un solo INSERT para todos los días. Si un día ya estaba guardado (misma fecha), se reemplazan sus cifras.
     const marcas = dias.map(() => '(?, ?, ?, ?, ?, ?)').join(', ');
     const valores = dias.flatMap((d) => [d.fecha, d.usuarios, d.sesiones, d.paginasVistas, d.clicsWhatsapp, d.clicsLlamada]);
     await conexion.execute(
@@ -142,6 +144,7 @@ export function contarConsentimientos(desde: string, hasta: string): Promise<Con
     );
     const aceptados = Number(filas.find((f) => f.decision === 'aceptado')?.total ?? 0);
     const rechazados = Number(filas.find((f) => f.decision === 'rechazado')?.total ?? 0);
+    // Porcentaje con un decimal (por ejemplo 66.7); null si nadie decidió en el periodo
     const total = aceptados + rechazados;
     return { aceptados, rechazados, porcentajeAceptan: total ? Math.round((aceptados / total) * 1000) / 10 : null };
   });

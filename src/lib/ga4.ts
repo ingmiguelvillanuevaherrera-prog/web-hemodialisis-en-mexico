@@ -32,6 +32,7 @@ export class ErrorGa4 extends Error {}
 function configuracion() {
   const propiedad = variable('GA4_PROPERTY_ID');
   const correo = variable('GA4_CLIENT_EMAIL');
+  // En Cloudflare la llave suele guardarse en un solo renglón, con los saltos escritos como \n
   const llave = variable('GA4_PRIVATE_KEY')?.replace(/\\n/g, '\n');
   if (!propiedad || !correo || !llave) {
     throw new ErrorGa4('Falta configurar GA4_PROPERTY_ID, GA4_CLIENT_EMAIL o GA4_PRIVATE_KEY.');
@@ -57,6 +58,7 @@ async function obtenerToken(config: ReturnType<typeof configuracion>): Promise<s
   const afirmacion = await new SignJWT({ scope: ALCANCE })
     .setProtectedHeader({ alg: 'RS256', typ: 'JWT' })
     .setIssuer(config.correo)
+    // La audiencia siempre es la dirección real de Google, aunque en pruebas el token se pida al simulador
     .setAudience(TOKEN_URL)
     .setIssuedAt(ahora)
     .setExpirationTime(ahora + 3600)
@@ -100,11 +102,13 @@ export async function traerUltimosDias(dias: number): Promise<DiaAnalytics[]> {
   const token = await obtenerToken(config);
   const rango = [{ startDate: `${dias - 1}daysAgo`, endDate: 'today' }];
 
+  // Dos reportes al mismo tiempo: visitas por día, y clics a WhatsApp y a llamar por día
   const [trafico, eventos] = await Promise.all([
     pedirReporte(config, token, {
       dateRanges: rango,
       dimensions: [{ name: 'date' }],
       metrics: [{ name: 'activeUsers' }, { name: 'sessions' }, { name: 'screenPageViews' }],
+      // Incluye los días sin visitas, para que salgan en cero
       keepEmptyRows: true,
     }),
     pedirReporte(config, token, {
@@ -117,6 +121,7 @@ export async function traerUltimosDias(dias: number): Promise<DiaAnalytics[]> {
     }),
   ]);
 
+  // Junta los dos reportes en una sola fila por día
   const porFecha = new Map<string, DiaAnalytics>();
   const dia = (fecha: string) => {
     if (!porFecha.has(fecha)) {
