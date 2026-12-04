@@ -11,11 +11,11 @@ destacados:
   - Lunes a sábado de 05:00 a 13:00 hrs
 comodidades:
   - icono: MapPin
-    texto: Frente a la farmacia, en el sótano del hospital
+    texto: Frente a la farmacia, en el sótano del hospital.
   - icono: Armchair
-    texto: Contamos con sala de espera
+    texto: Contamos con sala de espera.
   - icono: Accessibility
-    texto: Contamos con rampa y elevador
+    texto: Contamos con rampa y elevador.
 
 ubicaciones:
   - nombre: Coyoacán

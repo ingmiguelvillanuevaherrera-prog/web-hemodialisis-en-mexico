@@ -59,10 +59,10 @@ export const clinica = {
     resumen:
       'Tiene 30 años de experiencia. Es jubilada del Hospital de PEMEX Picacho y lleva 15 años en consulta privada.',
     formacion: [
-      'Médico cirujano por la UNAM (1978)',
-      'Especialidad en Medicina Interna en el Hospital Juárez de México, avalada por la UNAM (1989)',
-      'Nefrología en el Instituto Nacional de Cardiología y en el Hospital 20 de Noviembre, avalada por la UNAM (1990)',
-      'Certificada por el Consejo Mexicano de Nefrología desde 1990 (vigencia actual 2023–2028)',
+      'Médico cirujano por la UNAM (1978).',
+      'Especialidad en Medicina Interna en el Hospital Juárez de México, avalada por la UNAM (1989).',
+      'Nefrología en el Instituto Nacional de Cardiología y en el Hospital 20 de Noviembre, avalada por la UNAM (1990).',
+      'Certificada por el Consejo Mexicano de Nefrología desde 1990 (vigencia actual 2023–2028).',
     ],
     enfocadaEn: ['Obesidad', 'Enfermedades infecciosas', 'Nefropatías glomerulares', 'Osteodistrofia'],
     enfermedades: ['Hipertensión', 'Diabetes', 'Anemia', 'Nefropatía diabética', 'Glomerulonefritis'],
@@ -87,9 +87,9 @@ export const clinica = {
         intro:
           'Cuando los riñones trabajan muy por debajo de lo normal, ya sea por enfermedad renal crónica avanzada o por una falla repentina.',
         puntos: [
-          'Hinchazón, falta de aire o cansancio que no mejora',
-          'Estudios con potasio, urea o creatinina muy altos',
-          'Siempre la indica el nefrólogo después de valorarle',
+          'Hinchazón, falta de aire o cansancio que no mejora.',
+          'Estudios con potasio, urea o creatinina muy altos.',
+          'Siempre la indica el nefrólogo después de valorarle.',
         ],
       },
       {
@@ -97,10 +97,10 @@ export const clinica = {
         icono: 'Activity',
         intro: 'Dura 3 horas. Lo ideal son 4 sesiones por semana, pero nos adaptamos a sus necesidades.',
         puntos: [
-          'Llega, le pesamos y tomamos su presión y signos vitales',
-          'Le conectamos a la máquina por su fístula o catéter',
-          'Su sangre pasa por el filtro mientras descansa; enfermería le cuida todo el tiempo',
-          'Al terminar le desconectamos, le pesamos de nuevo y regresa a casa',
+          'Llega, le pesamos y tomamos su presión y signos vitales.',
+          'Le conectamos a la máquina por su fístula o catéter.',
+          'Su sangre pasa por el filtro mientras descansa; enfermería le cuida todo el tiempo.',
+          'Al terminar le desconectamos, le pesamos de nuevo y regresa a casa.',
         ],
       },
       {
