@@ -34,6 +34,25 @@ Las migraciones están en `db/migraciones/` y se aplican en orden; la tabla `mig
 El `id` es un UUID que genera el navegador del visitante. No se guardan nombres, teléfonos ni direcciones IP. Los datos
 inválidos responden 400, un id que no existe 404, otro sitio web 403 y la base caída 503.
 
+### Panel de estadísticas (`/admin`)
+
+Página privada con las visitas, los clics a WhatsApp y a llamar, y el porcentaje de personas que aceptan las cookies,
+por periodo de 7, 30 o 90 días, con gráfica por día y tabla. El botón "Actualizar" trae de Google Analytics los últimos
+30 días (API de datos de GA4 con una cuenta de servicio) y los guarda en la tabla `estadisticas_diarias`.
+
+`/admin` y `/api/admin/*` los protege **Cloudflare Access** (sólo correos autorizados, con código por correo), y
+`src/middleware.ts` revisa además la firma del token de Access en cada petición. En `npm run dev`, si no hay variables
+de Access, el panel abre en "modo local".
+
+| Método | Ruta | Qué hace |
+|---|---|---|
+| POST | `/api/admin/estadisticas/sincronizar` | Trae los últimos 30 días de Analytics y los guarda |
+| GET | `/api/admin/estadisticas?desde=&hasta=` | Cifras guardadas por día y totales (sin fechas: 30 días) |
+| DELETE | `/api/admin/estadisticas/:fecha` | Borra las cifras de un día |
+| GET | `/api/admin/consentimientos?desde=&hasta=` | Cuántos aceptaron y cuántos rechazaron |
+
+Las variables que necesita están en `.env.example` (`GA4_*` y `CF_ACCESS_*`).
+
 ## Dónde se cambia cada cosa
 
 | Qué | Archivo |

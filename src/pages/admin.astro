@@ -1,0 +1,327 @@
+---
+// Panel privado de estadísticas. Protegido con Cloudflare Access (src/middleware.ts); no aparece en buscadores.
+import '../styles/global.css';
+import { clinica } from '../data/clinica';
+import { contarConsentimientos, hoyEnCdmx, listarDias, restarDias, sumar } from '../lib/estadisticas';
+import type { DiaAnalytics } from '../lib/ga4';
+
+export const prerender = false;
+
+const PERIODOS = [7, 30, 90];
+const pedido = Number(Astro.url.searchParams.get('dias'));
+const periodo = PERIODOS.includes(pedido) ? pedido : 30;
+const hasta = hoyEnCdmx();
+const desde = restarDias(hasta, periodo - 1);
+
+let dias: DiaAnalytics[] = [];
+let consentimientos = { aceptados: 0, rechazados: 0, porcentajeAceptan: null as number | null };
+let falla = '';
+try {
+  [dias, consentimientos] = await Promise.all([listarDias(desde, hasta), contarConsentimientos(desde, hasta)]);
+} catch (error) {
+  console.error('Panel /admin:', error);
+  falla = 'No se pudo leer la base de datos. Intente de nuevo en unos minutos.';
+}
+const totales = sumar(dias);
+
+// Todos los días del periodo, aunque no tengan cifras guardadas (se muestran en cero)
+const porFecha = new Map(dias.map((d) => [d.fecha, d]));
+const serie = Array.from({ length: periodo }, (_, i) => {
+  const fecha = restarDias(hasta, periodo - 1 - i);
+  return porFecha.get(fecha) ?? { fecha, usuarios: 0, sesiones: 0, paginasVistas: 0, clicsWhatsapp: 0, clicsLlamada: 0 };
+});
+
+const numero = new Intl.NumberFormat('es-MX');
+const fechaCorta = (f: string) =>
+  new Intl.DateTimeFormat('es-MX', { day: 'numeric', month: 'short', timeZone: 'UTC' }).format(new Date(`${f}T00:00:00Z`));
+const fechaLarga = (f: string) =>
+  new Intl.DateTimeFormat('es-MX', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' }).format(
+    new Date(`${f}T00:00:00Z`),
+  );
+
+// ---------- Gráfica de visitas por día (columnas) ----------
+const ANCHO = 960;
+const ALTO = 260;
+const MARGEN = { arriba: 16, derecha: 8, abajo: 32, izquierda: 60 };
+const anchoUtil = ANCHO - MARGEN.izquierda - MARGEN.derecha;
+const altoUtil = ALTO - MARGEN.arriba - MARGEN.abajo;
+const maximo = Math.max(...serie.map((d) => d.usuarios), 0);
+
+// Marcas del eje con números redondos (1, 2, 5 × 10^n)
+function pasoRedondo(valor: number) {
+  if (valor <= 4) return 1;
+  const bruto = valor / 4;
+  const potencia = 10 ** Math.floor(Math.log10(bruto));
+  return ([1, 2, 5, 10].find((m) => m * potencia >= bruto) ?? 10) * potencia;
+}
+const paso = pasoRedondo(maximo);
+const tope = Math.max(paso, Math.ceil(maximo / paso) * paso);
+const marcas = Array.from({ length: Math.round(tope / paso) + 1 }, (_, i) => i * paso);
+
+const ranura = anchoUtil / serie.length;
+const anchoBarra = Math.min(24, Math.max(2, ranura - 2));
+const y = (valor: number) => MARGEN.arriba + altoUtil - (valor / tope) * altoUtil;
+const cadaCuanto = periodo <= 7 ? 1 : periodo <= 30 ? 5 : 14; // etiquetas del eje X
+
+/** Columna con la punta redondeada (4 px) y la base recta. */
+function columna(x: number, alto: number, ancho: number) {
+  const base = MARGEN.arriba + altoUtil;
+  if (alto <= 0) return '';
+  const r = Math.min(4, ancho / 2, alto);
+  const arriba = base - alto;
+  return `M${x},${base} V${arriba + r} Q${x},${arriba} ${x + r},${arriba} H${x + ancho - r} Q${x + ancho},${arriba} ${x + ancho},${arriba + r} V${base} Z`;
+}
+
+const tarjetas = [
+  { titulo: 'Visitantes', valor: numero.format(totales.usuarios), nota: `${numero.format(totales.paginasVistas)} páginas vistas` },
+  { titulo: 'Clics a WhatsApp', valor: numero.format(totales.clicsWhatsapp), nota: 'Botones de WhatsApp' },
+  { titulo: 'Clics a llamar', valor: numero.format(totales.clicsLlamada), nota: 'Botones de llamada' },
+  {
+    titulo: 'Aceptan las cookies',
+    valor: consentimientos.porcentajeAceptan === null ? '—' : `${consentimientos.porcentajeAceptan}%`,
+    nota: `${numero.format(consentimientos.aceptados)} aceptaron · ${numero.format(consentimientos.rechazados)} rechazaron`,
+  },
+];
+const admin = Astro.locals.admin;
+---
+
+<!doctype html>
+<html lang="es-MX">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>Estadísticas | {clinica.nombre}</title>
+    <link rel="icon" type="image/png" href="/favicon.png" />
+  </head>
+  <body class="min-h-screen bg-fondo font-sans text-texto">
+    <header class="bg-oscuro text-white">
+      <div class="contenedor flex flex-wrap items-center justify-between gap-3 py-4">
+        <div>
+          <p class="text-xl font-black">Estadísticas de la página</p>
+          <p class="text-sm text-white/80">{clinica.nombre} · sólo personal autorizado</p>
+        </div>
+        <p class="text-sm text-white/80">
+          {admin?.modoLocal ? 'Modo local: sin Cloudflare Access' : `Sesión: ${admin?.correo}`}
+        </p>
+      </div>
+    </header>
+
+    <main class="contenedor py-8">
+      <div class="flex flex-wrap items-center justify-between gap-4">
+        <nav aria-label="Periodo" class="flex gap-2">
+          {
+            PERIODOS.map((p) => (
+              <a
+                href={`/admin?dias=${p}`}
+                aria-current={p === periodo ? 'page' : undefined}
+                class:list={[
+                  'rounded-full px-4 py-2 text-sm font-bold ring-1 ring-borde',
+                  p === periodo ? 'bg-primario text-white ring-primario' : 'bg-white text-oscuro hover:bg-primario-claro',
+                ]}
+              >
+                {p} días
+              </a>
+            ))
+          }
+        </nav>
+        <div class="flex items-center gap-3">
+          <p data-estado role="status" class="text-sm font-bold text-oscuro"></p>
+          <button
+            type="button"
+            data-actualizar
+            class="cursor-pointer rounded-full bg-primario px-5 py-2 font-bold text-white hover:bg-oscuro disabled:cursor-wait disabled:opacity-60"
+          >
+            Actualizar
+          </button>
+        </div>
+      </div>
+      <p class="mt-2 text-sm">
+        Del {fechaLarga(desde)} al {fechaLarga(hasta)}. "Actualizar" trae los últimos 30 días de Google Analytics.
+      </p>
+
+      {falla && <p class="mt-6 rounded-foto bg-white p-4 font-bold text-oscuro ring-1 ring-borde">{falla}</p>}
+
+      <section aria-label="Resumen" class="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        {
+          tarjetas.map((t) => (
+            <article class="rounded-foto bg-white p-5 ring-1 ring-borde">
+              <h2 class="text-sm font-bold text-oscuro">{t.titulo}</h2>
+              <p class="mt-1 text-4xl font-black text-texto tabular-nums">{t.valor}</p>
+              <p class="mt-1 text-sm">{t.nota}</p>
+            </article>
+          ))
+        }
+      </section>
+
+      <section aria-labelledby="titulo-grafica" class="mt-6 rounded-foto bg-white p-5 ring-1 ring-borde">
+        <h2 id="titulo-grafica" class="text-lg font-black text-oscuro">Visitantes por día</h2>
+        {
+          dias.length === 0 && !falla ? (
+            <p class="mt-3">Todavía no hay cifras de este periodo. Da clic en "Actualizar" para traerlas de Google Analytics.</p>
+          ) : (
+            <div class="relative mt-3 overflow-x-auto" data-grafica>
+              <svg viewBox={`0 0 ${ANCHO} ${ALTO}`} class="h-auto w-full min-w-[560px]" role="img" aria-labelledby="titulo-grafica">
+                {marcas.map((m) => (
+                  <g>
+                    <line x1={MARGEN.izquierda} x2={ANCHO - MARGEN.derecha} y1={y(m)} y2={y(m)} stroke="#e8e1dd" stroke-width="1" />
+                    <text x={MARGEN.izquierda - 10} y={y(m)} text-anchor="end" dominant-baseline="middle" class="fill-texto text-[20px] md:text-[12px]">
+                      {numero.format(m)}
+                    </text>
+                  </g>
+                ))}
+                {serie.map((d, i) => {
+                  const x = MARGEN.izquierda + i * ranura + (ranura - anchoBarra) / 2;
+                  return (
+                    <g>
+                      <path d={columna(x, (d.usuarios / tope) * altoUtil, anchoBarra)} fill="#7b1648" />
+                      {(i % cadaCuanto === 0 || i === serie.length - 1) && (
+                        <text x={x + anchoBarra / 2} y={ALTO - 8} text-anchor="middle" class="fill-texto text-[20px] md:text-[12px]">
+                          {fechaCorta(d.fecha)}
+                        </text>
+                      )}
+                      {/* Zona para el cursor: toda la ranura, más grande que la columna */}
+                      <rect
+                        x={MARGEN.izquierda + i * ranura}
+                        y={MARGEN.arriba}
+                        width={ranura}
+                        height={altoUtil}
+                        fill="transparent"
+                        data-punto
+                        data-fecha={fechaLarga(d.fecha)}
+                        data-usuarios={numero.format(d.usuarios)}
+                        data-whatsapp={numero.format(d.clicsWhatsapp)}
+                        data-llamadas={numero.format(d.clicsLlamada)}
+                      />
+                    </g>
+                  );
+                })}
+              </svg>
+              <div
+                data-tooltip
+                hidden
+                class="pointer-events-none absolute z-10 rounded-lg bg-white px-3 py-2 text-sm whitespace-nowrap shadow-lg ring-1 ring-borde"
+              >
+              </div>
+            </div>
+          )
+        }
+      </section>
+
+      <section aria-labelledby="titulo-tabla" class="mt-6 rounded-foto bg-white p-5 ring-1 ring-borde">
+        <h2 id="titulo-tabla" class="text-lg font-black text-oscuro">Cifras por día</h2>
+        {
+          dias.length === 0 ? (
+            <p class="mt-3">Sin cifras guardadas en este periodo.</p>
+          ) : (
+            <div class="mt-3 overflow-x-auto">
+              <table class="w-full text-left text-sm tabular-nums">
+                <thead>
+                  <tr class="border-b-2 border-borde text-oscuro">
+                    <th class="py-2 pr-4">Día</th>
+                    <th class="py-2 pr-4 text-right">Visitantes</th>
+                    <th class="py-2 pr-4 text-right">Sesiones</th>
+                    <th class="py-2 pr-4 text-right">Páginas vistas</th>
+                    <th class="py-2 pr-4 text-right">WhatsApp</th>
+                    <th class="py-2 pr-4 text-right">Llamadas</th>
+                    <th class="py-2" />
+                  </tr>
+                </thead>
+                <tbody>
+                  {[...dias].reverse().map((d) => (
+                    <tr class="border-b border-borde">
+                      <td class="py-2 pr-4 whitespace-nowrap">{fechaLarga(d.fecha)}</td>
+                      <td class="py-2 pr-4 text-right">{numero.format(d.usuarios)}</td>
+                      <td class="py-2 pr-4 text-right">{numero.format(d.sesiones)}</td>
+                      <td class="py-2 pr-4 text-right">{numero.format(d.paginasVistas)}</td>
+                      <td class="py-2 pr-4 text-right">{numero.format(d.clicsWhatsapp)}</td>
+                      <td class="py-2 pr-4 text-right">{numero.format(d.clicsLlamada)}</td>
+                      <td class="py-2 text-right">
+                        <button
+                          type="button"
+                          data-borrar-dia={d.fecha}
+                          data-etiqueta={fechaLarga(d.fecha)}
+                          class="cursor-pointer text-sm font-bold text-primario underline hover:text-oscuro"
+                        >
+                          Borrar
+                        </button>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )
+        }
+      </section>
+    </main>
+
+    <script>
+      const estado = document.querySelector<HTMLElement>('[data-estado]');
+      const mostrar = (texto: string) => {
+        if (estado) estado.textContent = texto;
+      };
+
+      // Botón "Actualizar": trae los datos de Google Analytics y recarga
+      const actualizar = document.querySelector<HTMLButtonElement>('[data-actualizar]');
+      actualizar?.addEventListener('click', async () => {
+        actualizar.disabled = true;
+        mostrar('Trayendo datos de Google Analytics…');
+        try {
+          const respuesta = await fetch('/api/admin/estadisticas/sincronizar', { method: 'POST' });
+          const datos = (await respuesta.json().catch(() => ({}))) as { error?: string; diasGuardados?: number };
+          if (!respuesta.ok) throw new Error(datos.error ?? `Error ${respuesta.status}`);
+          mostrar(`Listo: ${datos.diasGuardados} días actualizados.`);
+          setTimeout(() => location.reload(), 800);
+        } catch (error) {
+          mostrar(`No se pudo actualizar. ${(error as Error).message}`);
+          actualizar.disabled = false;
+        }
+      });
+
+      // Borrar las cifras de un día
+      document.querySelectorAll<HTMLButtonElement>('[data-borrar-dia]').forEach((boton) =>
+        boton.addEventListener('click', async () => {
+          if (!confirm(`¿Borrar las cifras guardadas del ${boton.dataset.etiqueta}? Se pueden volver a traer con "Actualizar".`)) return;
+          const respuesta = await fetch(`/api/admin/estadisticas/${boton.dataset.borrarDia}`, { method: 'DELETE' });
+          if (respuesta.ok || respuesta.status === 404) location.reload();
+          else mostrar('No se pudo borrar ese día.');
+        }),
+      );
+
+      // Tooltip de la gráfica
+      const grafica = document.querySelector<HTMLElement>('[data-grafica]');
+      const tooltip = grafica?.querySelector<HTMLElement>('[data-tooltip]');
+      grafica?.querySelectorAll<SVGRectElement>('[data-punto]').forEach((punto) => {
+        punto.addEventListener('pointerenter', () => {
+          if (!tooltip) return;
+          const d = punto.dataset;
+          tooltip.replaceChildren();
+          const titulo = document.createElement('p');
+          titulo.className = 'font-bold text-oscuro';
+          titulo.textContent = d.fecha ?? '';
+          tooltip.appendChild(titulo);
+          for (const linea of [`${d.usuarios} visitantes`, `${d.whatsapp} clics a WhatsApp`, `${d.llamadas} clics a llamar`]) {
+            const p = document.createElement('p');
+            p.textContent = linea;
+            tooltip.appendChild(p);
+          }
+          tooltip.hidden = false;
+          const caja = grafica.getBoundingClientRect();
+          const zona = punto.getBoundingClientRect();
+          // La gráfica puede desplazarse de lado en celular: se cuenta lo desplazado y se mantiene en la parte visible
+          const visible = grafica.scrollLeft;
+          const izquierda = visible + zona.left - caja.left + zona.width / 2 - tooltip.offsetWidth / 2;
+          const maximo = visible + grafica.clientWidth - tooltip.offsetWidth;
+          tooltip.style.left = `${Math.max(visible, Math.min(izquierda, maximo))}px`;
+          tooltip.style.top = '0px';
+          punto.parentElement?.querySelector('path')?.setAttribute('opacity', '0.75');
+        });
+        punto.addEventListener('pointerleave', () => {
+          if (tooltip) tooltip.hidden = true;
+          grafica.querySelectorAll('path').forEach((columna) => columna.removeAttribute('opacity'));
+        });
+      });
+    </script>
+  </body>
+</html>
